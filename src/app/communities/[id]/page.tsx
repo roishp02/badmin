@@ -8,9 +8,9 @@ import {
   isCommunityAdmin,
   isProfileComplete,
 } from "@/lib/auth-helpers";
-import { SkillBadge } from "@/components/SkillBadge";
 import { CommunityCardActions } from "@/components/CommunityCardActions";
 import { CreateSessionForm } from "@/components/CreateSessionForm";
+import { CommunityMembersList } from "@/components/CommunityMembersList";
 import {
   ArrowLeft,
   Calendar,
@@ -207,29 +207,18 @@ export default async function CommunityDetailPage({
         </div>
 
         {/* Members List */}
-        <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            Anggota Komunitas ({community.members.length})
-          </h2>
-          <div className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-xs">
-            {community.members.map((m) => (
-              <div
-                key={m.id}
-                className="flex items-center justify-between gap-3 px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-800">
-                    {m.user.displayName ?? m.user.name ?? m.user.email}
-                  </p>
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                    {m.role === "admin" ? "Admin / Organizer" : "Member"}
-                  </p>
-                </div>
-                <SkillBadge level={m.user.skillLevel} />
-              </div>
-            ))}
-          </div>
-        </div>
+        <CommunityMembersList
+          communityId={community.id}
+          isAdmin={isAdmin}
+          currentUserId={user?.id ?? null}
+          members={community.members.map((m) => ({
+            id: m.id,
+            userId: m.userId,
+            displayName: m.user.displayName ?? m.user.name ?? m.user.email,
+            skillLevel: m.user.skillLevel,
+            role: m.role,
+          }))}
+        />
       </div>
     </div>
   );

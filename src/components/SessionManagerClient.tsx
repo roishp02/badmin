@@ -17,6 +17,10 @@ import {
   Lock,
   Clock,
   AlertCircle,
+  Share2,
+  Copy,
+  Check,
+  Award,
 } from "lucide-react";
 
 export interface SessionPlayerDTO {
@@ -52,6 +56,10 @@ export interface MatchDTO {
 
 export function SessionManagerClient({
   sessionId,
+  sessionTitle,
+  communityName,
+  location,
+  sessionDateLabel,
   sessionStatus,
   maxPlayers,
   initialCourtCount,
@@ -65,6 +73,10 @@ export function SessionManagerClient({
   waitingList,
 }: {
   sessionId: string;
+  sessionTitle: string;
+  communityName: string;
+  location: string;
+  sessionDateLabel: string;
   sessionStatus: "open" | "ongoing" | "completed" | "cancelled";
   maxPlayers: number;
   initialCourtCount: number | null;
@@ -95,10 +107,99 @@ export function SessionManagerClient({
   const [scores, setScores] = useState<
     Record<string, { a: string; b: string }>
   >({});
+  const [copied, setCopied] = useState(false);
 
   const ongoingMatches = matches.filter((m) => m.status === "ongoing");
   const completedMatches = matches.filter((m) => m.status === "completed");
   const checkedCount = players.filter((p) => p.checked).length;
+
+  // Compute win/loss leaderboard from completed matches with scores
+  const statsMap = new Map<
+    string,
+    { displayName: string; skillLevel: SkillLevel | null; played: number; wins: number; losses: number }
+  >();
+  for (const m of completedMatches) {
+    const hasScore = m.teamAScore !== null && m.teamBScore !== null;
+    const aWon = hasScore && (m.teamAScore as number) > (m.teamBScore as number);
+    const bWon = hasScore && (m.teamBScore as number) > (m.teamAScore as number);
+
+    for (const p of m.teamA) {
+      const cur = statsMap.get(p.userId) ?? {
+        displayName: p.displayName,
+        skillLevel: p.skillLevel,
+        played: 0,
+        wins: 0,
+        losses: 0,
+      };
+      cur.played += 1;
+      if (aWon) cur.wins += 1;
+      if (bWon) cur.losses += 1;
+      statsMap.set(p.userId, cur);
+    }
+    for (const p of m.teamB) {
+      const cur = statsMap.get(p.userId) ?? {
+        displayName: p.displayName,
+        skillLevel: p.skillLevel,
+        played: 0,
+        wins: 0,
+        losses: 0,
+      };
+      cur.played += 1;
+      if (bWon) cur.wins += 1;
+      if (aWon) cur.losses += 1;
+      statsMap.set(p.userId, cur);
+    }
+  }
+  const leaderboard = Array.from(statsMap.entries())
+    .map(([userId, s]) => ({ userId, ...s }))
+    .sort((a, b) => b.wins - a.wins || a.losses - b.losses || b.played - a.played);
+
+  function buildWhatsAppScheduleText() {
+    const lines: string[] = [
+      `🏸 *${sessionTitle}*`,
+      `Komunitas: ${communityName}`,
+      `📅 ${sessionDateLabel}`,
+      `📍 ${location}`,
+      "",
+    ];
+
+    if (ongoingMatches.length > 0) {
+      lines.push("*JADWAL LAPANGAN AKTIF:*");
+      for (const m of ongoingMatches) {
+        const teamA = m.teamA.map((p) => p.displayName).join(" & ");
+        const teamB = m.teamB.map((p) => p.displayName).join(" & ");
+        lines.push(`• Lapangan ${m.courtNumber} (R${m.roundNumber}): ${teamA} *vs* ${teamB}`);
+      }
+      lines.push("");
+    }
+
+    if (waitingList.length > 0) {
+      lines.push("*WAITING LIST / CADANGAN:*");
+      waitingList.forEach((p, i) => {
+        lines.push(`${i + 1}. ${p.displayName} (Main ${p.matchesPlayed}x)`);
+      });
+    } else if (ongoingMatches.length === 0) {
+      lines.push(`Total Terdaftar: ${players.length} / ${maxPlayers} pemain`);
+    }
+
+    return lines.join("\n");
+  }
+
+  async function handleCopySchedule() {
+    const text = buildWhatsAppScheduleText();
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setFeedback({ type: "error", text: "Gagal menyalin ke clipboard." });
+    }
+  }
+
+  function handleShareWhatsApp() {
+    const text = encodeURIComponent(buildWhatsAppScheduleText());
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+  }
 
   async function runAction(
     key: string,
@@ -472,9 +573,38 @@ export function SessionManagerClient({
 
       {/* Active Courts Board */}
       <section>
-        <h2 className="text-lg font-bold text-slate-900">
-          Pertandingan Berlangsung ({ongoingMatches.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-slate-900">
+            Pertandingan Berlangsung ({ongoingMatches.length})
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopySchedule}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Salin Jadwal</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleShareWhatsApp}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Bagikan WhatsApp</span>
+            </button>
+          </div>
+        </div>
 
         {ongoingMatches.length === 0 ? (
           <div className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
@@ -781,6 +911,58 @@ export function SessionManagerClient({
           )}
         </section>
       </div>
+
+      {/* Session Leaderboard / Win-Loss Stats */}
+      {leaderboard.length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Statistik Sesi (Menang / Kalah)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Rekap pertandingan selesai yang tercatat skornya pada sesi ini.
+              </p>
+            </div>
+            <Award className="h-5 w-5 text-amber-500" />
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[360px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-400">
+                  <th className="py-2 pr-3">Pemain</th>
+                  <th className="px-2 py-2 text-center">Main</th>
+                  <th className="px-2 py-2 text-center text-emerald-700">Menang</th>
+                  <th className="px-2 py-2 text-center text-rose-600">Kalah</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {leaderboard.map((row) => (
+                  <tr key={row.userId}>
+                    <td className="py-2.5 pr-3">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-slate-800">
+                          {row.displayName}
+                        </span>
+                        <SkillBadge level={row.skillLevel} />
+                      </div>
+                    </td>
+                    <td className="px-2 py-2.5 text-center font-mono font-semibold text-slate-700">
+                      {row.played}
+                    </td>
+                    <td className="px-2 py-2.5 text-center font-mono font-bold text-emerald-700">
+                      {row.wins}
+                    </td>
+                    <td className="px-2 py-2.5 text-center font-mono font-semibold text-rose-600">
+                      {row.losses}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* Completed Matches History */}
       {completedMatches.length > 0 && (

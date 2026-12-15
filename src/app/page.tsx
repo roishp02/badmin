@@ -27,7 +27,8 @@ function LandingPage() {
   return (
     <div className="bg-slate-50">
       {/* Hero */}
-      <section className="bg-court-pattern relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-emerald-950 bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white">
+        <div className="bg-court-pattern pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_top_right,_#34d399,_transparent_55%)]" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:py-24">
           <div className="min-w-0 lg:col-span-6 xl:col-span-7">
@@ -260,7 +261,8 @@ export default async function HomePage() {
       )}
 
       {/* Dashboard Hero */}
-      <section className="bg-court-pattern relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-5 text-white shadow-lg sm:p-8 lg:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-emerald-900 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-5 text-white shadow-lg sm:p-8 lg:p-10">
+        <div className="bg-court-pattern pointer-events-none absolute inset-0" />
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-emerald-100 backdrop-blur-xs sm:text-xs">
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />

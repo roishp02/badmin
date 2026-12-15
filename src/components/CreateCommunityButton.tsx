@@ -86,7 +86,7 @@ export function CreateCommunityButton({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Kemang Smashers"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
@@ -101,7 +101,7 @@ export function CreateCommunityButton({
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Jakarta Selatan"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -113,7 +113,7 @@ export function CreateCommunityButton({
                     value={defaultVenue}
                     onChange={(e) => setDefaultVenue(e.target.value)}
                     placeholder="GOR Kemang Raya"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -129,7 +129,7 @@ export function CreateCommunityButton({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Jadwal rutin, rentang level pemain, dan info singkat komunitas..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 

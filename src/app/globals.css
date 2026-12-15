@@ -20,6 +20,15 @@ body {
   overflow-x: hidden;
 }
 
+@layer base {
+  input,
+  textarea,
+  select {
+    color: #0f172a;
+    background-color: #ffffff;
+  }
+}
+
 /* Subtle badminton court grid pattern for hero & court surfaces */
 .bg-court-pattern {
   background-image:

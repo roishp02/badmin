@@ -5,6 +5,7 @@ import { desc } from "drizzle-orm";
 import { getCurrentUser, isProfileComplete } from "@/lib/auth-helpers";
 import { CommunityCardActions } from "@/components/CommunityCardActions";
 import { CreateCommunityButton } from "@/components/CreateCommunityButton";
+import { BadmintonCourtVisual } from "@/components/BadmintonCourtVisual";
 import {
   Users,
   Calendar,
@@ -15,8 +16,9 @@ import {
   Clock,
   ShieldCheck,
   SlidersHorizontal,
-  Trophy,
   CheckCircle2,
+  UserCheck,
+  Shuffle,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -25,135 +27,76 @@ function LandingPage() {
   return (
     <div className="bg-slate-50">
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white">
-        <div className="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_#34d399,_transparent_55%)]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-24">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1 text-xs font-semibold text-emerald-200">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+      <section className="bg-court-pattern relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_top_right,_#34d399,_transparent_55%)]" />
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:py-24">
+          <div className="min-w-0 lg:col-span-6 xl:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold text-emerald-200 sm:px-3.5 sm:text-xs">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-300" />
               <span>Platform Manajemen Mabar Ganda Bulutangkis</span>
             </div>
 
-            <h1 className="mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:leading-[1.12]">
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-white min-[380px]:text-4xl lg:text-5xl lg:leading-[1.12]">
               Atur Mabar Lebih Rapi,{" "}
               <span className="text-emerald-300">Main Ganda Lebih Seimbang.</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-emerald-100/85">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-emerald-100/85 sm:text-base">
               Kelola komunitas, daftar hadir di GOR, dan pembagian lapangan secara otomatis. Sistem kami memastikan setiap pertandingan ganda berlangsung seru, adil, dan bebas drama.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-7 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap min-[400px]:items-center">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-emerald-950 shadow-lg transition hover:bg-emerald-50"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-emerald-950 shadow-lg transition hover:bg-emerald-50"
               >
                 <span>Masuk dengan Google</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#fitur"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
               >
                 <span>Pelajari Cara Kerja</span>
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6 text-xs text-emerald-200/80">
+            <div className="mt-7 grid grid-cols-1 gap-2.5 text-xs text-emerald-200/85 min-[440px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-5">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                 Khusus Pertandingan Ganda (2v2)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Rotasi Giliran Adil &amp; Waiting List
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                Rotasi Giliran &amp; Waiting List
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                 Tambah Lapangan Dinamis
               </span>
             </div>
           </div>
 
-          {/* Illustrative Mockup Card (Generic, no private data leaked) */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur-md">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-white">
-                    <Trophy className="h-4 w-4" />
-                  </span>
-                  <span className="text-sm font-bold">Lapangan 1 • Ronde 1</span>
-                </div>
-                <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
-                  Seimbang
-                </span>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-slate-950/40 p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-                    Tim A
-                  </p>
-                  <div className="mt-2 space-y-2 text-xs">
-                    <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
-                      <span className="font-medium">Pemain 1</span>
-                      <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-                        Pro
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
-                      <span className="font-medium">Pemain 2</span>
-                      <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                        Beginner
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl bg-slate-950/40 p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-                    Tim B
-                  </p>
-                  <div className="mt-2 space-y-2 text-xs">
-                    <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
-                      <span className="font-medium">Pemain 3</span>
-                      <span className="rounded-full bg-sky-400/20 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
-                        Intermediate
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1.5">
-                      <span className="font-medium">Pemain 4</span>
-                      <span className="rounded-full bg-sky-400/20 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
-                        Intermediate
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-950/30 px-3.5 py-2.5 text-xs text-emerald-100/80">
-                <span>Otomatis dari pemain berstatus hadir</span>
-                <span className="font-semibold text-emerald-300">Siap Main</span>
-              </div>
-            </div>
+          {/* Authentic Court Visual */}
+          <div className="min-w-0 lg:col-span-6 xl:col-span-5">
+            <BadmintonCourtVisual />
           </div>
         </div>
       </section>
 
       {/* Features */}
-      <section id="fitur" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section id="fitur" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Dirancang Khusus untuk Admin &amp; Pemain Mabar
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Semua kebutuhan komunitas bulutangkis dalam satu alur kerja yang cepat di HP maupun laptop.
+            Nyaman dibuka di HP biasa, HP lipat, tablet, hingga laptop langsung dari pinggir lapangan.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
               <Users className="h-5 w-5" />
             </span>
@@ -165,7 +108,7 @@ function LandingPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
               <SlidersHorizontal className="h-5 w-5" />
             </span>
@@ -177,7 +120,7 @@ function LandingPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
               <ShieldCheck className="h-5 w-5" />
             </span>
@@ -190,8 +133,61 @@ function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-12 rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 text-center">
-          <h3 className="text-xl font-bold text-slate-900">
+        {/* 3-Step Visual Flow */}
+        <div className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:mt-12 sm:p-8">
+          <h3 className="text-center text-lg font-bold text-slate-900 sm:text-xl">
+            Alur Mabar dalam 3 Langkah
+          </h3>
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                1
+              </span>
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <UserCheck className="h-4 w-4 text-emerald-600" />
+                  <span>Ngelist &amp; Check-in di GOR</span>
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Pemain mendaftar ke sesi mabar, lalu admin mencentang kehadiran saat pemain sudah datang.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                2
+              </span>
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <Shuffle className="h-4 w-4 text-emerald-600" />
+                  <span>Generate Pasangan Seimbang</span>
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Admin mengisi jumlah lapangan dan menekan generate; sistem langsung membagi tim 2v2 yang paling imbang.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-bold text-white">
+                3
+              </span>
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                  <Clock className="h-4 w-4 text-emerald-600" />
+                  <span>Rotasi &amp; Waiting List Adil</span>
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Pemain yang belum main atau menunggu paling lama otomatis diprioritaskan masuk ke ronde berikutnya.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-6 text-center sm:mt-12 sm:p-8">
+          <h3 className="text-lg font-bold text-slate-900 sm:text-xl">
             Siap Bergabung ke Komunitas Mabar?
           </h3>
           <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
@@ -199,7 +195,7 @@ function LandingPage() {
           </p>
           <Link
             href="/login"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
           >
             <span>Masuk Sekarang</span>
             <ArrowRight className="h-4 w-4" />
@@ -238,7 +234,7 @@ export default async function HomePage() {
     .slice(0, 6);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
       {/* Incomplete profile gate banner */}
       {!complete && (
         <div className="mb-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center">
@@ -255,7 +251,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/profile"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
           >
             <span>Lengkapi Profil</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -264,33 +260,33 @@ export default async function HomePage() {
       )}
 
       {/* Dashboard Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-7 text-white shadow-lg sm:p-10">
+      <section className="bg-court-pattern relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-5 text-white shadow-lg sm:p-8 lg:p-10">
         <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-100 backdrop-blur-xs">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-emerald-100 backdrop-blur-xs sm:text-xs">
             <Sparkles className="h-3.5 w-3.5 text-amber-300" />
             <span>Beranda Pemain • Matchmaking Ganda Seimbang</span>
           </div>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Halo, {user.displayName ?? user.name ?? "Pemain"}!
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-emerald-100/90 sm:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-emerald-100/90 sm:mt-3 sm:text-base">
             Pilih komunitas bulutangkis di bawah untuk melihat jadwal sesi mabar aktif atau buat komunitas baru Anda sendiri.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6">
             <CreateCommunityButton profileComplete={complete} />
           </div>
         </div>
       </section>
 
       {/* Communities Grid */}
-      <section className="mt-10">
-        <div className="flex items-center justify-between">
+      <section className="mt-8 sm:mt-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
               Komunitas Tersedia
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
               Pilih komunitas di kota Anda untuk melihat jadwal mabar dan bergabung.
             </p>
           </div>
@@ -300,11 +296,11 @@ export default async function HomePage() {
         </div>
 
         {allCommunities.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-            Belum ada komunitas terdaftar.
+          <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 sm:p-10">
+            Belum ada komunitas terdaftar. Buat komunitas pertama Anda dengan tombol di atas!
           </div>
         ) : (
-          <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
             {allCommunities.map((community) => {
               const membership = community.members.find(
                 (m) => m.userId === user.id
@@ -316,10 +312,10 @@ export default async function HomePage() {
               return (
                 <article
                   key={community.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-emerald-300 hover:shadow-md"
+                  className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-md sm:p-6"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                         <MapPin className="h-3 w-3 text-emerald-600" />
                         {community.city}
@@ -344,7 +340,7 @@ export default async function HomePage() {
                       {community.description}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500 sm:gap-4">
                       <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
                         <Users className="h-3.5 w-3.5 text-slate-400" />
                         {community.members.length} Anggota
@@ -371,11 +367,11 @@ export default async function HomePage() {
 
       {/* Active Sessions Preview */}
       {activeSessions.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+        <section className="mt-10 sm:mt-12">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
             Jadwal Sesi Mabar Aktif
           </h2>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
             Klik sesi untuk melihat daftar pemain, absensi, atau pembagian lapangan.
           </p>
 
@@ -384,10 +380,10 @@ export default async function HomePage() {
               <Link
                 key={s.id}
                 href={`/sessions/${s.id}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-md"
+                className="group min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-md"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-emerald-700">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="truncate text-xs font-semibold text-emerald-700">
                     {s.communityName}
                   </span>
                   <span
@@ -405,8 +401,8 @@ export default async function HomePage() {
                 </h3>
                 <div className="mt-3 space-y-1.5 text-xs text-slate-600">
                   <div className="flex items-center gap-2">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
-                    <span>
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <span className="truncate">
                       {s.sessionDate.toLocaleDateString("id-ID", {
                         weekday: "short",
                         day: "numeric",
@@ -417,7 +413,7 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                     <span className="truncate">{s.location}</span>
                   </div>
                 </div>

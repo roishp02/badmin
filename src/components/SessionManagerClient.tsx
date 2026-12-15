@@ -514,10 +514,10 @@ export function SessionManagerClient({
                     </span>
                   </div>
 
-                  {/* Teams */}
-                  <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                  {/* Teams with Court Net Divider */}
+                  <div className="relative grid grid-cols-1 divide-y divide-dashed divide-emerald-200 bg-gradient-to-b from-emerald-50/40 to-white sm:grid-cols-[1fr_auto_1fr] sm:divide-y-0">
                     {/* Team A */}
-                    <div className="p-4">
+                    <div className="min-w-0 p-4">
                       <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <span>Tim A</span>
                       </div>
@@ -530,26 +530,35 @@ export function SessionManagerClient({
                               type="button"
                               disabled={!swapMode}
                               onClick={() => handleSwapSelect(p.userId)}
-                              className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition ${
+                              className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition ${
                                 selected
                                   ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
                                   : swapMode
                                     ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 cursor-pointer"
-                                    : "border-slate-100 bg-slate-50 cursor-default"
+                                    : "border-slate-200/80 bg-white cursor-default"
                               }`}
                             >
                               <span className="truncate font-semibold text-slate-800">
                                 {p.displayName}
                               </span>
-                              <SkillBadge level={p.skillLevel} />
+                              <span className="shrink-0">
+                                <SkillBadge level={p.skillLevel} />
+                              </span>
                             </button>
                           );
                         })}
                       </div>
                     </div>
 
+                    {/* Visual Net Divider */}
+                    <div className="hidden items-center justify-center border-x border-dashed border-emerald-200 bg-emerald-50/60 px-1.5 sm:flex">
+                      <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-widest text-emerald-700 shadow-2xs border border-emerald-200">
+                        VS
+                      </span>
+                    </div>
+
                     {/* Team B */}
-                    <div className="p-4">
+                    <div className="min-w-0 p-4">
                       <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
                         <span>Tim B</span>
                       </div>
@@ -562,18 +571,20 @@ export function SessionManagerClient({
                               type="button"
                               disabled={!swapMode}
                               onClick={() => handleSwapSelect(p.userId)}
-                              className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition ${
+                              className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition ${
                                 selected
                                   ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
                                   : swapMode
                                     ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 cursor-pointer"
-                                    : "border-slate-100 bg-slate-50 cursor-default"
+                                    : "border-slate-200/80 bg-white cursor-default"
                               }`}
                             >
                               <span className="truncate font-semibold text-slate-800">
                                 {p.displayName}
                               </span>
-                              <SkillBadge level={p.skillLevel} />
+                              <span className="shrink-0">
+                                <SkillBadge level={p.skillLevel} />
+                              </span>
                             </button>
                           );
                         })}

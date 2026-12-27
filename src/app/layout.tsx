@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Badmin Mabar — Matchmaker Ganda Bulutangkis (Kelas A–F)",
@@ -30,11 +31,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#0F172A] text-[#F8FAFC]">
         <Navbar />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-[#334155] bg-[#1E293B]/60 py-5 text-center text-xs text-[#94A3B8]">
-          <div className="mx-auto max-w-6xl px-4">
-            Badmin Mabar &bull; Matchmaker Ganda Bulutangkis Seimbang (Kelas A–F)
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

@@ -36,7 +36,7 @@ export default async function HomePage() {
       {/* Pro Night-Court Hero Banner with Custom 3D Illustration */}
       <section className="relative overflow-hidden rounded-3xl border border-[#334155] bg-[#1E293B] p-4 text-[#F8FAFC] shadow-lg sm:p-6">
         <div className="grid items-center gap-4 md:grid-cols-12">
-          <div className="min-w-0 md:col-span-7">
+          <div className="order-2 min-w-0 md:order-1 md:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BEF264] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#0F172A]">
               <Zap className="h-3 w-3" />
               MABAR GANDA • KELAS A–F
@@ -52,7 +52,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="md:col-span-5">
+          <div className="order-1 md:order-2 md:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-[#334155] bg-[#0F172A] shadow-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

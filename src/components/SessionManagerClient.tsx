@@ -961,25 +961,36 @@ export function SessionManagerClient({
       {activeTab === "players" && (
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Add Player Form */}
-          <section className="rounded-2xl border border-[#334155] bg-[#1E293B] p-4 lg:col-span-5 lg:self-start">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-extrabold text-[#F8FAFC]">
-                  Tambah Pemain (Kelas A–F)
-                </h2>
-                <p className="text-[11px] text-[#94A3B8]">
-                  A = tertinggi • F = pemula
-                </p>
+          <section className="overflow-hidden rounded-2xl border border-[#334155] bg-[#1E293B] lg:col-span-5 lg:self-start">
+            <div className="relative h-24 w-full overflow-hidden border-b border-[#334155] bg-[#0F172A]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/hero-badminton.jpg"
+                alt="Daftar pemain bulutangkis Kelas A-F"
+                className="h-full w-full object-cover opacity-80"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B] via-[#1E293B]/30 to-transparent" />
+              <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#F8FAFC]">
+                    Tambah Pemain (Kelas A–F)
+                  </h2>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    A = tertinggi • F = pemula
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBulk((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#0F172A]/90 px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] backdrop-blur-xs hover:border-[#BEF264]/60"
+                >
+                  <ListPlus className="h-3.5 w-3.5 text-[#BEF264]" />
+                  <span>{showBulk ? "Satuan" : "Massal"}</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowBulk((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] hover:border-[#BEF264]/60"
-              >
-                <ListPlus className="h-3.5 w-3.5 text-[#BEF264]" />
-                <span>{showBulk ? "Satuan" : "Massal"}</span>
-              </button>
             </div>
+
+            <div className="p-4">
 
             {!showBulk ? (
               <form onSubmit={handleAddPlayer} className="mt-3 space-y-2.5">
@@ -1047,6 +1058,7 @@ export function SessionManagerClient({
                 </div>
               </form>
             )}
+            </div>
           </section>
 
           {/* Players Roster */}
@@ -1061,9 +1073,20 @@ export function SessionManagerClient({
             </div>
 
             {players.length === 0 ? (
-              <p className="mt-3 rounded-xl bg-[#0F172A]/70 p-4 text-center text-xs text-[#94A3B8]">
-                Belum ada pemain. Tambahkan di form sebelah kiri.
-              </p>
+              <div className="mt-3 rounded-xl bg-[#0F172A]/70 p-6 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/empty-court.jpg"
+                  alt="Belum ada pemain terdaftar"
+                  className="mx-auto h-20 w-20 rounded-2xl border border-[#334155] object-cover"
+                />
+                <p className="mt-2.5 text-xs font-semibold text-[#F8FAFC]">
+                  Daftar pemain masih kosong
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#94A3B8]">
+                  Tambahkan nama &amp; kelas A–F di form sebelah kiri.
+                </p>
+              </div>
             ) : (
               <div className="mt-3 max-h-[55vh] divide-y divide-[#334155]/80 overflow-y-auto pr-1">
                 {players.map((p) => (
@@ -1138,46 +1161,69 @@ export function SessionManagerClient({
 
       {/* TAB 3: RIWAYAT */}
       {activeTab === "history" && (
-        <section className="rounded-2xl border border-[#334155] bg-[#1E293B] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-[#F8FAFC]">
-              Riwayat Pertandingan Selesai ({completedMatches.length})
-            </h2>
-            <span className="text-xs text-[#94A3B8]">
-              {minPlayed === maxPlayed
-                ? `Semua hadir merata ${minPlayed}x main`
-                : `Rentang main: ${minPlayed}x – ${maxPlayed}x`}
-            </span>
+        <section className="overflow-hidden rounded-2xl border border-[#334155] bg-[#1E293B]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#334155] bg-[#0F172A]/60 p-4">
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/match-history.jpg"
+                alt="Piala riwayat pertandingan bulutangkis"
+                className="h-12 w-20 shrink-0 rounded-xl border border-[#334155] object-cover"
+              />
+              <div>
+                <h2 className="text-sm font-extrabold text-[#F8FAFC]">
+                  Riwayat Pertandingan Selesai ({completedMatches.length})
+                </h2>
+                <p className="text-xs text-[#94A3B8]">
+                  {minPlayed === maxPlayed
+                    ? `Semua pemain hadir merata ${minPlayed}x main`
+                    : `Rentang main pemain hadir: ${minPlayed}x – ${maxPlayed}x`}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {completedMatches.length === 0 ? (
-            <p className="mt-3 rounded-xl bg-[#0F172A]/70 p-6 text-center text-xs text-[#94A3B8]">
-              Belum ada pertandingan yang selesai.
-            </p>
-          ) : (
-            <div className="mt-3 grid max-h-[55vh] gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
-              {completedMatches.map((m) => (
-                <div
-                  key={m.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#334155] bg-[#0F172A]/80 px-3.5 py-2.5 text-xs"
-                >
-                  <div className="min-w-0">
-                    <span className="font-bold text-[#BEF264]">
-                      Lap {m.courtNumber} • R{m.roundNumber}
+          <div className="p-4">
+            {completedMatches.length === 0 ? (
+              <div className="rounded-xl bg-[#0F172A]/70 p-6 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/match-history.jpg"
+                  alt="Belum ada pertandingan selesai"
+                  className="mx-auto h-24 w-40 rounded-2xl border border-[#334155] object-cover shadow-sm"
+                />
+                <p className="mt-3 text-xs font-bold text-[#F8FAFC]">
+                  Belum ada pertandingan yang selesai
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#94A3B8]">
+                  Begitu lapangan selesai dimainkan, riwayatnya otomatis tampil di sini.
+                </p>
+              </div>
+            ) : (
+              <div className="grid max-h-[55vh] gap-2.5 overflow-y-auto pr-1 md:grid-cols-2">
+                {completedMatches.map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#334155] bg-[#0F172A]/80 px-3.5 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-bold text-[#BEF264]">
+                        Lap {m.courtNumber} • R{m.roundNumber}
+                      </span>
+                      <p className="mt-0.5 text-[#F8FAFC]">
+                        {m.teamA.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}{" "}
+                        <span className="font-semibold text-[#94A3B8]">vs</span>{" "}
+                        {m.teamB.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#BEF264]/15 px-2 py-0.5 text-[10px] font-bold text-[#BEF264]">
+                      Selesai
                     </span>
-                    <p className="mt-0.5 text-[#F8FAFC]">
-                      {m.teamA.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}{" "}
-                      <span className="font-semibold text-[#94A3B8]">vs</span>{" "}
-                      {m.teamB.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}
-                    </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#BEF264]/15 px-2 py-0.5 text-[10px] font-bold text-[#BEF264]">
-                    Selesai
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       )}
 

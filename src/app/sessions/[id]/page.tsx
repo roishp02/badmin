@@ -133,17 +133,23 @@ export default async function SessionDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
-      {/* Compact Session Header */}
-      <div className="mb-4 rounded-2xl border border-[#334155] bg-[#1E293B] px-4 py-3.5 shadow-sm sm:px-5 sm:py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+      {/* Compact Session Header with Sporty Visual Accent */}
+      <div className="mb-4 overflow-hidden rounded-2xl border border-[#334155] bg-[#1E293B] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
               title="Kembali ke Daftar Sesi"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#334155] bg-[#0F172A] text-[#94A3B8] transition hover:border-[#BEF264]/60 hover:text-[#BEF264]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#334155] bg-[#0F172A] text-[#94A3B8] transition hover:border-[#BEF264]/60 hover:text-[#BEF264]"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/hero-badminton.jpg"
+              alt="Sesi mabar bulutangkis"
+              className="hidden h-11 w-16 shrink-0 rounded-xl border border-[#334155] object-cover sm:block"
+            />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-base font-extrabold tracking-tight text-[#F8FAFC] sm:text-xl">

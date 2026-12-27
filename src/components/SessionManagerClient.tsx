@@ -966,17 +966,17 @@ export function SessionManagerClient({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/hero-badminton.jpg"
-                alt="Daftar pemain bulutangkis Kelas A-F"
+                alt="Daftar pemain bulutangkis"
                 className="h-full w-full object-cover opacity-80"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1E293B] via-[#1E293B]/30 to-transparent" />
               <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-extrabold text-[#F8FAFC]">
-                    Tambah Pemain (Kelas A–F)
+                    Tambah Pemain
                   </h2>
                   <p className="text-[11px] text-[#94A3B8]">
-                    A = tertinggi • F = pemula
+                    Pilih nama dan kelas bermain
                   </p>
                 </div>
                 <button
@@ -1084,7 +1084,7 @@ export function SessionManagerClient({
                   Daftar pemain masih kosong
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#94A3B8]">
-                  Tambahkan nama &amp; kelas A–F di form sebelah kiri.
+                  Tambahkan nama &amp; kelas pemain di form sebelah kiri.
                 </p>
               </div>
             ) : (

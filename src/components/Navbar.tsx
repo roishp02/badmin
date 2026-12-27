@@ -17,7 +17,7 @@ export function Navbar() {
               Badmin Mabar
             </span>
             <span className="hidden text-[11px] font-medium text-[#94A3B8] min-[360px]:block">
-              Doubles Matchmaker • Kelas A–F
+              Doubles Matchmaker
             </span>
           </div>
         </Link>

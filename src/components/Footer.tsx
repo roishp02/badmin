@@ -24,16 +24,13 @@ export function Footer() {
                 Badmin Mabar
               </Link>
               <p className="mt-0.5 max-w-xs text-xs leading-relaxed text-[#94A3B8]">
-                Sistem manajemen jadwal &amp; matchmaking ganda bulutangkis seimbang untuk Kelas A hingga F.
+                Sistem manajemen jadwal &amp; matchmaking ganda bulutangkis seimbang untuk komunitas mabar.
               </p>
             </div>
           </div>
 
           {/* Feature Highlights */}
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-            <span className="rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[#F8FAFC]">
-              Kelas A – F
-            </span>
             <span className="rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[#F8FAFC]">
               Rotasi Adil
             </span>

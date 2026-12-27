@@ -4,9 +4,9 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Badmin Mabar — Matchmaker Ganda Bulutangkis (Kelas A–F)",
+  title: "Badmin Mabar — Matchmaker Ganda Bulutangkis",
   description:
-    "Panel admin simpel untuk mengelola pemain Kelas A–F, jumlah lapangan fleksibel, dan matchmaking ganda seimbang otomatis.",
+    "Sistem manajemen jadwal mabar bulutangkis, jumlah lapangan fleksibel, dan matchmaking ganda seimbang otomatis.",
 };
 
 export default function RootLayout({

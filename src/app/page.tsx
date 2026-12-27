@@ -39,13 +39,13 @@ export default async function HomePage() {
           <div className="order-2 min-w-0 md:order-1 md:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BEF264] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#0F172A]">
               <Zap className="h-3 w-3" />
-              MABAR GANDA • KELAS A–F
+              MABAR GANDA SEIMBANG
             </span>
             <h1 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-2xl">
               Siap Main Hari Ini? Atur Lapangan Tanpa Drama!
             </h1>
             <p className="mt-1 max-w-xl text-xs text-[#94A3B8] sm:text-sm">
-              Masukkan nama pemain &amp; kelas A–F, atur jumlah lapangan fleksibel, ganti pemain pulang awal, dan bagi pasangan ganda secara adil.
+              Masukkan nama pemain &amp; kelasnya, atur jumlah lapangan fleksibel, ganti pemain pulang awal, dan bagi pasangan ganda secara adil.
             </p>
             <div className="mt-4">
               <CreateQuickSessionForm />
@@ -111,14 +111,9 @@ export default async function HomePage() {
           <h2 className="text-base font-extrabold tracking-tight text-[#F8FAFC] sm:text-lg">
             Daftar Sesi Mabar
           </h2>
-          <div className="flex items-center gap-1 text-[11px] font-bold">
-            <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-rose-300">A</span>
-            <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-300">B</span>
-            <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-sky-300">C</span>
-            <span className="rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-indigo-300">D</span>
-            <span className="rounded-md bg-teal-500/15 px-1.5 py-0.5 text-teal-300">E</span>
-            <span className="rounded-md bg-[#BEF264]/15 px-1.5 py-0.5 text-[#BEF264]">F</span>
-          </div>
+          <span className="rounded-full border border-[#334155] bg-[#1E293B] px-2.5 py-0.5 text-xs font-semibold text-[#94A3B8]">
+            {sessions.length} Sesi
+          </span>
         </div>
 
         {sessions.length === 0 ? (
@@ -133,7 +128,7 @@ export default async function HomePage() {
               Belum ada jadwal mabar nih!
             </p>
             <p className="mx-auto mt-1 max-w-sm text-xs text-[#94A3B8]">
-              Yuk buat sesi mabar pertama, masukkan nama &amp; kelas pemain (A–F), lalu biarkan sistem membagi lapangan yang paling seru.
+              Yuk buat sesi mabar pertama, masukkan nama &amp; kelas pemain, lalu biarkan sistem membagi lapangan yang paling seru.
             </p>
             <div className="mt-4 inline-flex">
               <CreateQuickSessionForm />

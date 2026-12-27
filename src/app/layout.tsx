@@ -27,12 +27,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+      <body className="min-h-full flex flex-col bg-[#0F172A] text-[#F8FAFC]">
         <Navbar />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+        <footer className="border-t border-[#334155] bg-[#1E293B]/60 py-5 text-center text-xs text-[#94A3B8]">
           <div className="mx-auto max-w-6xl px-4">
-            Badmin Mabar &bull; Sistem Matchmaking Ganda Bulutangkis Seimbang (Kelas A–F)
+            Badmin Mabar &bull; Matchmaker Ganda Bulutangkis Seimbang (Kelas A–F)
           </div>
         </footer>
       </body>

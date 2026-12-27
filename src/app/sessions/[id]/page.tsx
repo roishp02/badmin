@@ -134,45 +134,45 @@ export default async function SessionDetailPage({
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
       {/* Compact Session Header */}
-      <div className="mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-xs sm:px-5 sm:py-4">
+      <div className="mb-4 rounded-2xl border border-[#334155] bg-[#1E293B] px-4 py-3.5 shadow-sm sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
               title="Kembali ke Daftar Sesi"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#334155] bg-[#0F172A] text-[#94A3B8] transition hover:border-[#BEF264]/60 hover:text-[#BEF264]"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">
+                <h1 className="truncate text-base font-extrabold tracking-tight text-[#F8FAFC] sm:text-xl">
                   {session.title}
                 </h1>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                     session.status === "ongoing"
-                      ? "bg-amber-100 text-amber-800"
+                      ? "bg-amber-500/20 text-amber-300"
                       : session.status === "completed"
-                        ? "bg-slate-100 text-slate-600"
-                        : "bg-emerald-100 text-emerald-800"
+                        ? "bg-[#334155] text-[#94A3B8]"
+                        : "bg-[#BEF264]/15 text-[#BEF264]"
                   }`}
                 >
                   {session.status === "ongoing"
-                    ? "Berlangsung"
+                    ? "Sedang Main"
                     : session.status === "completed"
                       ? "Selesai"
-                      : "Persiapan"}
+                      : "Siap Mulai"}
                 </span>
               </div>
-              <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500 sm:text-xs">
+              <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#94A3B8] sm:text-xs">
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3 w-3 text-slate-400" />
+                  <Calendar className="h-3 w-3" />
                   {sessionDateLabel}
                 </span>
                 {session.location && (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-slate-400" />
+                    <MapPin className="h-3 w-3" />
                     {session.location}
                   </span>
                 )}

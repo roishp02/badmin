@@ -48,23 +48,23 @@ export function CreateQuickSessionForm() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-lime-300 px-5 py-2.5 text-sm font-extrabold text-emerald-950 shadow-sm transition hover:bg-lime-200"
+        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#BEF264] px-5 py-2.5 text-sm font-extrabold text-[#0F172A] shadow-sm transition hover:bg-[#D9F99D]"
       >
         <Plus className="h-4 w-4 stroke-[2.5]" />
         <span>Buat Sesi Mabar Baru</span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 className="text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-[#334155] bg-[#1E293B] p-6 text-[#F8FAFC] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#334155] pb-4">
+              <h2 className="text-lg font-extrabold text-[#F8FAFC]">
                 Buat Sesi Mabar Baru
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#334155] hover:text-[#F8FAFC]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -72,7 +72,7 @@ export function CreateQuickSessionForm() {
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#94A3B8]">
                   Nama Sesi Mabar
                 </label>
                 <input
@@ -82,13 +82,13 @@ export function CreateQuickSessionForm() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Contoh: Mabar Selasa Malam"
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#334155] bg-[#0F172A] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:border-[#BEF264] focus:outline-none"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#94A3B8]">
                     Lokasi GOR (Opsional)
                   </label>
                   <input
@@ -96,11 +96,11 @@ export function CreateQuickSessionForm() {
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="GOR Senayan"
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#334155] bg-[#0F172A] px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:border-[#BEF264] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#94A3B8]">
                     Jumlah Lapangan
                   </label>
                   <input
@@ -110,13 +110,13 @@ export function CreateQuickSessionForm() {
                     max={20}
                     value={courtCount}
                     onChange={(e) => setCourtCount(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#334155] bg-[#0F172A] px-3.5 py-2.5 text-sm text-[#F8FAFC] focus:border-[#BEF264] focus:outline-none"
                   />
                 </div>
               </div>
 
               {error && (
-                <p className="rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">
+                <p className="rounded-lg border border-rose-500/30 bg-rose-500/15 p-2.5 text-xs text-rose-300">
                   {error}
                 </p>
               )}
@@ -125,14 +125,14 @@ export function CreateQuickSessionForm() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-[#334155] px-4 py-2 text-sm font-medium text-[#94A3B8] hover:bg-[#334155] hover:text-[#F8FAFC]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="rounded-xl bg-[#BEF264] px-4 py-2 text-sm font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50"
                 >
                   {loading ? "Membuat..." : "Buat & Kelola"}
                 </button>

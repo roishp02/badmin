@@ -5,34 +5,34 @@ const CLASS_STYLES: Record<
   { bg: string; text: string; border: string }
 > = {
   A: {
-    bg: "bg-rose-50",
-    text: "text-rose-700",
-    border: "border-rose-200",
+    bg: "bg-rose-500/15",
+    text: "text-rose-300",
+    border: "border-rose-400/35",
   },
   B: {
-    bg: "bg-amber-50",
-    text: "text-amber-700",
-    border: "border-amber-200",
+    bg: "bg-amber-500/15",
+    text: "text-amber-300",
+    border: "border-amber-400/35",
   },
   C: {
-    bg: "bg-sky-50",
-    text: "text-sky-700",
-    border: "border-sky-200",
+    bg: "bg-sky-500/15",
+    text: "text-sky-300",
+    border: "border-sky-400/35",
   },
   D: {
-    bg: "bg-indigo-50",
-    text: "text-indigo-700",
-    border: "border-indigo-200",
+    bg: "bg-indigo-500/15",
+    text: "text-indigo-300",
+    border: "border-indigo-400/35",
   },
   E: {
-    bg: "bg-teal-50",
-    text: "text-teal-700",
-    border: "border-teal-200",
+    bg: "bg-teal-500/15",
+    text: "text-teal-300",
+    border: "border-teal-400/35",
   },
   F: {
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
+    bg: "bg-[#BEF264]/15",
+    text: "text-[#BEF264]",
+    border: "border-[#BEF264]/35",
   },
 };
 

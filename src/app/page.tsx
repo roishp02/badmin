@@ -33,23 +33,22 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
-      {/* Fun Sporty Header Banner (Clean, no AI grid lines) */}
-      <section className="relative overflow-hidden rounded-3xl bg-emerald-800 px-5 py-5 text-white shadow-md sm:px-7 sm:py-6">
-        {/* Soft sporty decorative shuttlecock watermark */}
-        <div className="pointer-events-none absolute -right-6 -bottom-8 text-emerald-700/45">
+      {/* Pro Night-Court Hero Banner */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#334155] bg-[#1E293B] px-5 py-5 text-[#F8FAFC] shadow-lg sm:px-7 sm:py-6">
+        <div className="pointer-events-none absolute -right-6 -bottom-8 text-[#334155]/60">
           <ShuttlecockIcon className="h-40 w-40 -rotate-12" />
         </div>
 
         <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-300 px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-emerald-950">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BEF264] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#0F172A]">
               <Zap className="h-3 w-3" />
               MABAR GANDA • KELAS A–F
             </span>
-            <h1 className="mt-2.5 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+            <h1 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-2xl">
               Siap Main Hari Ini? Atur Lapangan Tanpa Drama!
             </h1>
-            <p className="mt-1 max-w-xl text-xs text-emerald-100/90 sm:text-sm">
+            <p className="mt-1 max-w-xl text-xs text-[#94A3B8] sm:text-sm">
               Masukkan nama pemain &amp; kelas A–F, sesuaikan jumlah lapangan, ganti pemain pulang awal, dan bagi pasangan ganda secara adil.
             </p>
           </div>
@@ -59,41 +58,41 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Compact Sporty Quick Stats Strip */}
+      {/* Compact Quick Stats Strip */}
       <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-3 shadow-2xs">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#334155] bg-[#1E293B] px-3.5 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#BEF264]/15 text-[#BEF264]">
             <CalendarDays className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-slate-500">Sesi Aktif</p>
-            <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+            <p className="text-[11px] font-medium text-[#94A3B8]">Sesi Aktif</p>
+            <p className="text-base font-extrabold text-[#F8FAFC] sm:text-lg">
               {sessions.length}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-3 shadow-2xs">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#334155] bg-[#1E293B] px-3.5 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
             <Users className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-slate-500">Pemain</p>
-            <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+            <p className="text-[11px] font-medium text-[#94A3B8]">Pemain</p>
+            <p className="text-base font-extrabold text-[#F8FAFC] sm:text-lg">
               {totalPlayers}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-3 shadow-2xs">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#334155] bg-[#1E293B] px-3.5 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
             <ShuttlecockIcon className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-slate-500">Sedang Main</p>
-            <p className="text-base font-extrabold text-slate-900 sm:text-lg">
+            <p className="text-[11px] font-medium text-[#94A3B8]">Sedang Main</p>
+            <p className="text-base font-extrabold text-[#F8FAFC] sm:text-lg">
               {totalOngoingCourts}{" "}
-              <span className="text-xs font-semibold text-slate-500">Lap</span>
+              <span className="text-xs font-semibold text-[#94A3B8]">Lap</span>
             </p>
           </div>
         </div>
@@ -102,28 +101,28 @@ export default async function HomePage() {
       {/* Sessions List */}
       <section className="mt-5 sm:mt-6">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+          <h2 className="text-base font-extrabold tracking-tight text-[#F8FAFC] sm:text-lg">
             Daftar Sesi Mabar
           </h2>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-            <span className="rounded-md bg-rose-50 px-1.5 py-0.5 text-rose-700">A</span>
-            <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-amber-700">B</span>
-            <span className="rounded-md bg-sky-50 px-1.5 py-0.5 text-sky-700">C</span>
-            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-indigo-700">D</span>
-            <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-teal-700">E</span>
-            <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-emerald-700">F</span>
+          <div className="flex items-center gap-1 text-[11px] font-bold">
+            <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-rose-300">A</span>
+            <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-300">B</span>
+            <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-sky-300">C</span>
+            <span className="rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-indigo-300">D</span>
+            <span className="rounded-md bg-teal-500/15 px-1.5 py-0.5 text-teal-300">E</span>
+            <span className="rounded-md bg-[#BEF264]/15 px-1.5 py-0.5 text-[#BEF264]">F</span>
           </div>
         </div>
 
         {sessions.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-emerald-300 bg-white p-8 text-center shadow-2xs">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-lime-100 text-emerald-700">
+          <div className="mt-4 rounded-3xl border border-dashed border-[#334155] bg-[#1E293B]/70 p-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#BEF264]/15 text-[#BEF264]">
               <ShuttlecockIcon className="h-7 w-7" />
             </div>
-            <p className="mt-3 text-base font-bold text-slate-900">
+            <p className="mt-3 text-base font-bold text-[#F8FAFC]">
               Belum ada jadwal mabar nih!
             </p>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
+            <p className="mx-auto mt-1 max-w-sm text-xs text-[#94A3B8]">
               Yuk buat sesi mabar pertama, masukkan nama &amp; kelas pemain (A–F), lalu biarkan sistem membagi lapangan yang paling seru.
             </p>
             <div className="mt-4 inline-flex">
@@ -142,23 +141,23 @@ export default async function HomePage() {
                 s.status === "ongoing"
                   ? "border-t-amber-400"
                   : s.status === "completed"
-                    ? "border-t-slate-300"
-                    : "border-t-emerald-500";
+                    ? "border-t-[#334155]"
+                    : "border-t-[#BEF264]";
 
               return (
                 <div
                   key={s.id}
-                  className={`group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 border-t-4 ${accentBorder} bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md`}
+                  className={`group flex min-w-0 flex-col justify-between rounded-2xl border border-[#334155] border-t-4 ${accentBorder} bg-[#1E293B] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#BEF264]/60`}
                 >
                   <Link href={`/sessions/${s.id}`} className="block flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                           s.status === "ongoing"
-                            ? "bg-amber-100 text-amber-800"
+                            ? "bg-amber-500/20 text-amber-300"
                             : s.status === "completed"
-                              ? "bg-slate-100 text-slate-600"
-                              : "bg-emerald-100 text-emerald-800"
+                              ? "bg-[#334155] text-[#94A3B8]"
+                              : "bg-[#BEF264]/15 text-[#BEF264]"
                         }`}
                       >
                         {s.status === "ongoing"
@@ -167,18 +166,18 @@ export default async function HomePage() {
                             ? "Selesai"
                             : "Siap Mulai"}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-lime-100 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#334155] bg-[#0F172A] px-2.5 py-0.5 text-xs font-bold text-[#F8FAFC]">
                         {s.courtCount} Lapangan
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-base font-extrabold text-slate-900 group-hover:text-emerald-700">
+                    <h3 className="mt-2.5 text-base font-extrabold text-[#F8FAFC] group-hover:text-[#BEF264]">
                       {s.title}
                     </h3>
 
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#94A3B8]">
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <Clock className="h-3.5 w-3.5 shrink-0" />
                         {s.sessionDate.toLocaleDateString("id-ID", {
                           weekday: "short",
                           day: "numeric",
@@ -187,19 +186,19 @@ export default async function HomePage() {
                       </span>
                       {s.location && (
                         <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          <MapPin className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{s.location}</span>
                         </span>
                       )}
                     </div>
                   </Link>
 
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-                      <Users className="h-3.5 w-3.5 text-emerald-600" />
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#334155] pt-3 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#F8FAFC]">
+                      <Users className="h-3.5 w-3.5 text-[#BEF264]" />
                       {checkedCount}/{s.players.length} Hadir
                       {ongoingCount > 0 && (
-                        <span className="text-amber-700">
+                        <span className="text-amber-300">
                           • {ongoingCount} Main
                         </span>
                       )}
@@ -213,7 +212,7 @@ export default async function HomePage() {
                       />
                       <Link
                         href={`/sessions/${s.id}`}
-                        className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:text-emerald-800"
+                        className="inline-flex items-center gap-1 font-bold text-[#BEF264] hover:text-[#D9F99D]"
                       >
                         Buka <ArrowRight className="h-3.5 w-3.5" />
                       </Link>

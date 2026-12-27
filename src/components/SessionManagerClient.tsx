@@ -185,9 +185,7 @@ export function SessionManagerClient({
       `${trimmed} (Kelas ${newClass}) ditambahkan.`
     );
 
-    if (data) {
-      setNewName("");
-    }
+    if (data) setNewName("");
   }
 
   async function handleBulkAdd(e: React.FormEvent) {
@@ -454,28 +452,28 @@ export function SessionManagerClient({
 
   return (
     <div className="space-y-4">
-      {/* Compact Sticky Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">
+      {/* Compact Control Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#334155] bg-[#1E293B] p-3">
         <div className="flex flex-wrap items-center gap-2">
           {/* Court Stepper */}
-          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5">
+          <div className="inline-flex items-center rounded-xl border border-[#334155] bg-[#0F172A] p-0.5">
             <button
               type="button"
               disabled={courtCount <= 1 || busyAction === "courts"}
               onClick={() => handleSaveCourts(courtCount - 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] disabled:opacity-35"
               title="Kurangi lapangan"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-[68px] text-center text-xs font-bold text-slate-900">
+            <span className="min-w-[68px] text-center text-xs font-bold text-[#F8FAFC]">
               {courtCount} Lap
             </span>
             <button
               type="button"
               disabled={courtCount >= 20 || busyAction === "courts"}
               onClick={() => handleSaveCourts(courtCount + 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F8FAFC] disabled:opacity-35"
               title="Tambah lapangan"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -487,14 +485,14 @@ export function SessionManagerClient({
             onClick={handleAddDynamicCourt}
             disabled={busyAction === "add-court"}
             title="Tambah 1 lapangan mendadak & langsung isi"
-            className="inline-flex h-9 items-center gap-1 rounded-xl border border-emerald-300 bg-white px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#BEF264]/40 bg-[#BEF264]/10 px-2.5 text-xs font-bold text-[#BEF264] transition hover:bg-[#BEF264]/20 disabled:opacity-40"
           >
             <PlusCircle className="h-3.5 w-3.5" />
             <span>+1 Lap &amp; Isi</span>
           </button>
 
-          <span className="hidden rounded-full border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 sm:inline-flex">
-            {checkedCount} Hadir •{" "}
+          <span className="hidden rounded-full border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-[#94A3B8] sm:inline-flex">
+            <strong className="mr-1 text-[#F8FAFC]">{checkedCount}</strong> Hadir •{" "}
             {minPlayed === maxPlayed
               ? `Merata ${minPlayed}x`
               : `Main ${minPlayed}–${maxPlayed}x`}
@@ -505,9 +503,9 @@ export function SessionManagerClient({
           type="button"
           onClick={handleGenerateMatchmaking}
           disabled={busyAction === "matchmaking" || checkedCount < 4}
-          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:flex-none"
+          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#BEF264] px-4 text-xs font-extrabold text-[#0F172A] shadow-sm transition hover:bg-[#D9F99D] disabled:cursor-not-allowed disabled:bg-[#334155] disabled:text-[#94A3B8] sm:flex-none"
         >
-          <Play className="h-3.5 w-3.5" />
+          <Play className="h-3.5 w-3.5 fill-current" />
           <span>
             {busyAction === "matchmaking"
               ? "Menghitung..."
@@ -523,8 +521,8 @@ export function SessionManagerClient({
         <div
           className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
             feedback.type === "error"
-              ? "border-rose-200 bg-rose-50 text-rose-800"
-              : "border-emerald-200 bg-emerald-50 text-emerald-800"
+              ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
+              : "border-[#BEF264]/40 bg-[#BEF264]/10 text-[#BEF264]"
           }`}
         >
           <div className="flex items-center gap-2">
@@ -534,7 +532,7 @@ export function SessionManagerClient({
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="opacity-60 hover:opacity-100"
+            className="opacity-70 hover:opacity-100"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -542,14 +540,14 @@ export function SessionManagerClient({
       )}
 
       {/* Navigation Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#334155] bg-[#1E293B] p-1.5">
         <button
           type="button"
           onClick={() => setActiveTab("courts")}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition sm:text-sm ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition sm:text-sm ${
             activeTab === "courts"
-              ? "bg-emerald-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#BEF264] text-[#0F172A] shadow-xs"
+              : "text-[#94A3B8] hover:bg-[#334155]/60 hover:text-[#F8FAFC]"
           }`}
         >
           <LayoutGrid className="h-4 w-4 shrink-0" />
@@ -557,8 +555,8 @@ export function SessionManagerClient({
           <span
             className={`rounded-full px-1.5 py-0.5 text-[10px] ${
               activeTab === "courts"
-                ? "bg-white/20 text-white"
-                : "bg-slate-100 text-slate-600"
+                ? "bg-[#0F172A]/15 text-[#0F172A]"
+                : "bg-[#0F172A] text-[#94A3B8]"
             }`}
           >
             {ongoingMatches.length}
@@ -568,10 +566,10 @@ export function SessionManagerClient({
         <button
           type="button"
           onClick={() => setActiveTab("players")}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition sm:text-sm ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition sm:text-sm ${
             activeTab === "players"
-              ? "bg-emerald-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#BEF264] text-[#0F172A] shadow-xs"
+              : "text-[#94A3B8] hover:bg-[#334155]/60 hover:text-[#F8FAFC]"
           }`}
         >
           <Users className="h-4 w-4 shrink-0" />
@@ -579,8 +577,8 @@ export function SessionManagerClient({
           <span
             className={`rounded-full px-1.5 py-0.5 text-[10px] ${
               activeTab === "players"
-                ? "bg-white/20 text-white"
-                : "bg-slate-100 text-slate-600"
+                ? "bg-[#0F172A]/15 text-[#0F172A]"
+                : "bg-[#0F172A] text-[#94A3B8]"
             }`}
           >
             {players.length}
@@ -590,10 +588,10 @@ export function SessionManagerClient({
         <button
           type="button"
           onClick={() => setActiveTab("history")}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-bold transition sm:text-sm ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition sm:text-sm ${
             activeTab === "history"
-              ? "bg-emerald-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#BEF264] text-[#0F172A] shadow-xs"
+              : "text-[#94A3B8] hover:bg-[#334155]/60 hover:text-[#F8FAFC]"
           }`}
         >
           <History className="h-4 w-4 shrink-0" />
@@ -601,8 +599,8 @@ export function SessionManagerClient({
           <span
             className={`rounded-full px-1.5 py-0.5 text-[10px] ${
               activeTab === "history"
-                ? "bg-white/20 text-white"
-                : "bg-slate-100 text-slate-600"
+                ? "bg-[#0F172A]/15 text-[#0F172A]"
+                : "bg-[#0F172A] text-[#94A3B8]"
             }`}
           >
             {completedMatches.length}
@@ -613,7 +611,7 @@ export function SessionManagerClient({
       {/* TAB 1: LAPANGAN + WAITING LIST */}
       {activeTab === "courts" && (
         <div className="grid gap-4 lg:grid-cols-12">
-          {/* Active Courts (Left 8 cols on desktop) */}
+          {/* Active Courts */}
           <div className="space-y-3 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -624,10 +622,10 @@ export function SessionManagerClient({
                       setSwapMode((v) => !v);
                       setSwapFirstPlayerId(null);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                       swapMode
-                        ? "border-amber-500 bg-amber-500 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-amber-400 bg-amber-400 text-[#0F172A]"
+                        : "border-[#334155] bg-[#1E293B] text-[#F8FAFC] hover:border-[#BEF264]/60"
                     }`}
                   >
                     <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -640,16 +638,16 @@ export function SessionManagerClient({
                 <button
                   type="button"
                   onClick={handleCopySchedule}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#334155] bg-[#1E293B] px-2.5 py-1.5 text-xs font-semibold text-[#F8FAFC] hover:border-[#BEF264]/60"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-[#BEF264]" />
                       <span>Tersalin</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5 text-[#94A3B8]" />
                       <span>Salin</span>
                     </>
                   )}
@@ -657,7 +655,7 @@ export function SessionManagerClient({
                 <button
                   type="button"
                   onClick={handleShareWhatsApp}
-                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#BEF264] px-2.5 py-1.5 text-xs font-extrabold text-[#0F172A] hover:bg-[#D9F99D]"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>WhatsApp</span>
@@ -666,7 +664,7 @@ export function SessionManagerClient({
             </div>
 
             {swapMode && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+              <div className="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-200">
                 {swapFirstPlayerId
                   ? "Klik pemain kedua (di lapangan atau Waiting List) untuk ditukar."
                   : "Mode Tukar: Klik pemain pertama pada lapangan atau Waiting List."}
@@ -674,11 +672,12 @@ export function SessionManagerClient({
             )}
 
             {ongoingMatches.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                <p className="text-sm font-semibold text-slate-700">
+              <div className="rounded-2xl border border-dashed border-[#334155] bg-[#1E293B]/60 p-8 text-center">
+                <ShuttlecockIcon className="mx-auto h-8 w-8 text-[#BEF264]/60" />
+                <p className="mt-2 text-sm font-bold text-[#F8FAFC]">
                   Belum ada lapangan yang bermain
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#94A3B8]">
                   {checkedCount < 4
                     ? "Buka tab Pemain untuk memasukkan minimal 4 pemain hadir."
                     : "Klik tombol Generate Jadwal di atas untuk memulai."}
@@ -687,7 +686,7 @@ export function SessionManagerClient({
                   <button
                     type="button"
                     onClick={() => setActiveTab("players")}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#BEF264] px-4 py-2 text-xs font-extrabold text-[#0F172A] hover:bg-[#D9F99D]"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     <span>Tambah Pemain</span>
@@ -699,25 +698,25 @@ export function SessionManagerClient({
                 {ongoingMatches.map((match) => (
                   <div
                     key={match.id}
-                    className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-xs"
+                    className="overflow-hidden rounded-2xl border border-[#334155] bg-[#1E293B] shadow-md"
                   >
-                    <div className="flex items-center justify-between bg-emerald-700 px-4 py-2.5 text-white">
+                    <div className="flex items-center justify-between border-b border-[#334155] bg-[#0F172A] px-4 py-2.5">
                       <div className="flex items-center gap-2">
-                        <ShuttlecockIcon className="h-4 w-4 text-lime-300" />
-                        <span className="text-sm font-extrabold">
+                        <ShuttlecockIcon className="h-4 w-4 text-[#BEF264]" />
+                        <span className="text-sm font-extrabold text-[#F8FAFC]">
                           Lapangan {match.courtNumber}
                         </span>
-                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">
+                        <span className="rounded-full bg-[#1E293B] px-2 py-0.5 text-[10px] font-semibold text-[#94A3B8]">
                           R{match.roundNumber}
                         </span>
                       </div>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                           match.scoreDiff === 0
-                            ? "bg-emerald-100 text-emerald-900"
+                            ? "bg-[#BEF264]/20 text-[#BEF264]"
                             : match.scoreDiff === 1
-                              ? "bg-sky-100 text-sky-900"
-                              : "bg-amber-200 text-amber-950"
+                              ? "bg-sky-500/20 text-sky-300"
+                              : "bg-amber-500/20 text-amber-300"
                         }`}
                       >
                         {match.scoreDiff === 0
@@ -728,10 +727,10 @@ export function SessionManagerClient({
                       </span>
                     </div>
 
-                    <div className="divide-y divide-dashed divide-emerald-200 bg-gradient-to-b from-emerald-50/40 to-white">
+                    <div className="divide-y divide-dashed divide-[#334155]">
                       {/* Tim A */}
                       <div className="p-3">
-                        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                           Tim A
                         </p>
                         <div className="space-y-1.5">
@@ -742,8 +741,8 @@ export function SessionManagerClient({
                                 key={p.playerId}
                                 className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-xs transition ${
                                   selected
-                                    ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
-                                    : "border-slate-200/80 bg-white"
+                                    ? "border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/30"
+                                    : "border-[#334155] bg-[#0F172A]/80"
                                 }`}
                               >
                                 <button
@@ -754,7 +753,7 @@ export function SessionManagerClient({
                                     swapMode ? "cursor-pointer" : "cursor-default"
                                   }`}
                                 >
-                                  <span className="truncate font-semibold text-slate-800">
+                                  <span className="truncate font-semibold text-[#F8FAFC]">
                                     {p.name}
                                   </span>
                                   <SkillBadge playerClass={p.playerClass} compact />
@@ -774,7 +773,7 @@ export function SessionManagerClient({
                                       setReplaceMarkLeft(true);
                                       setReplaceNewClass(p.playerClass);
                                     }}
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2 py-1 text-[10px] font-semibold text-[#94A3B8] hover:border-amber-400/60 hover:text-amber-300"
                                   >
                                     <RefreshCw className="h-3 w-3" />
                                     <span>Ganti</span>
@@ -788,14 +787,14 @@ export function SessionManagerClient({
 
                       {/* VS Net Divider Pill */}
                       <div className="relative flex items-center justify-center py-0">
-                        <span className="-my-2.5 z-10 rounded-full border border-emerald-200 bg-lime-100 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-emerald-900 shadow-2xs">
+                        <span className="-my-2.5 z-10 rounded-full border border-[#BEF264]/40 bg-[#0F172A] px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-[#BEF264]">
                           VS
                         </span>
                       </div>
 
                       {/* Tim B */}
                       <div className="p-3">
-                        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
                           Tim B
                         </p>
                         <div className="space-y-1.5">
@@ -806,8 +805,8 @@ export function SessionManagerClient({
                                 key={p.playerId}
                                 className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-xs transition ${
                                   selected
-                                    ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
-                                    : "border-slate-200/80 bg-white"
+                                    ? "border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/30"
+                                    : "border-[#334155] bg-[#0F172A]/80"
                                 }`}
                               >
                                 <button
@@ -818,7 +817,7 @@ export function SessionManagerClient({
                                     swapMode ? "cursor-pointer" : "cursor-default"
                                   }`}
                                 >
-                                  <span className="truncate font-semibold text-slate-800">
+                                  <span className="truncate font-semibold text-[#F8FAFC]">
                                     {p.name}
                                   </span>
                                   <SkillBadge playerClass={p.playerClass} compact />
@@ -838,7 +837,7 @@ export function SessionManagerClient({
                                       setReplaceMarkLeft(true);
                                       setReplaceNewClass(p.playerClass);
                                     }}
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2 py-1 text-[10px] font-semibold text-[#94A3B8] hover:border-amber-400/60 hover:text-amber-300"
                                   >
                                     <RefreshCw className="h-3 w-3" />
                                     <span>Ganti</span>
@@ -852,12 +851,12 @@ export function SessionManagerClient({
                     </div>
 
                     {/* Footer Buttons */}
-                    <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 bg-slate-50 px-3 py-2.5">
+                    <div className="flex items-center justify-end gap-1.5 border-t border-[#334155] bg-[#0F172A]/60 px-3 py-2.5">
                       <button
                         type="button"
                         onClick={() => handleCompleteMatch(match.id, false)}
                         disabled={busyAction === `complete-${match.id}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2.5 text-[11px] font-semibold text-[#94A3B8] hover:text-[#F8FAFC] disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Selesai</span>
@@ -866,7 +865,7 @@ export function SessionManagerClient({
                         type="button"
                         onClick={() => handleCompleteMatch(match.id, true)}
                         disabled={busyAction === `complete-${match.id}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#BEF264] px-3 text-[11px] font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50"
                       >
                         <FastForward className="h-3.5 w-3.5" />
                         <span>
@@ -882,20 +881,20 @@ export function SessionManagerClient({
             )}
           </div>
 
-          {/* Waiting List Sidebar (Right 4 cols on desktop) */}
-          <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-4 lg:self-start">
+          {/* Waiting List Sidebar */}
+          <aside className="rounded-2xl border border-[#334155] bg-[#1E293B] p-4 lg:col-span-4 lg:self-start">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-amber-500" />
-                <h2 className="text-sm font-bold text-slate-900">
+                <Clock className="h-4 w-4 text-[#BEF264]" />
+                <h2 className="text-sm font-extrabold text-[#F8FAFC]">
                   Waiting List ({waitingList.length})
                 </h2>
               </div>
-              <span className="text-[11px] text-slate-400">Urut prioritas</span>
+              <span className="text-[11px] text-[#94A3B8]">Urut prioritas</span>
             </div>
 
             {waitingList.length === 0 ? (
-              <p className="mt-3 rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-500">
+              <p className="mt-3 rounded-xl bg-[#0F172A]/70 p-3 text-center text-xs text-[#94A3B8]">
                 Tidak ada pemain menunggu.
               </p>
             ) : (
@@ -907,8 +906,8 @@ export function SessionManagerClient({
                       key={p.id}
                       className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs transition ${
                         selected
-                          ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
-                          : "border-slate-100 bg-slate-50"
+                          ? "border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/30"
+                          : "border-[#334155] bg-[#0F172A]/80"
                       }`}
                     >
                       <button
@@ -919,13 +918,13 @@ export function SessionManagerClient({
                           swapMode ? "cursor-pointer" : "cursor-default"
                         }`}
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 font-mono text-[10px] font-bold text-amber-800">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#BEF264]/15 font-mono text-[10px] font-bold text-[#BEF264]">
                           {idx + 1}
                         </span>
-                        <span className="truncate font-semibold text-slate-800">
+                        <span className="truncate font-semibold text-[#F8FAFC]">
                           {p.name}
                         </span>
-                        <span className="shrink-0 text-[10px] text-slate-400">
+                        <span className="shrink-0 text-[10px] text-[#94A3B8]">
                           ({p.matchesPlayed}x)
                         </span>
                       </button>
@@ -938,7 +937,7 @@ export function SessionManagerClient({
                             disabled={busyAction === `att-${p.id}`}
                             onClick={() => handleToggleChecked(p.id, false)}
                             title="Tandai pulang duluan"
-                            className="rounded-lg border border-slate-200 bg-white p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                            className="rounded-lg border border-[#334155] bg-[#1E293B] p-1 text-[#94A3B8] hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300"
                           >
                             <LogOut className="h-3 w-3" />
                           </button>
@@ -957,22 +956,22 @@ export function SessionManagerClient({
       {activeTab === "players" && (
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Add Player Form */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-5 lg:self-start">
+          <section className="rounded-2xl border border-[#334155] bg-[#1E293B] p-4 lg:col-span-5 lg:self-start">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-extrabold text-[#F8FAFC]">
                   Tambah Pemain (Kelas A–F)
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#94A3B8]">
                   A = tertinggi • F = pemula
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowBulk((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-[#F8FAFC] hover:border-[#BEF264]/60"
               >
-                <ListPlus className="h-3.5 w-3.5" />
+                <ListPlus className="h-3.5 w-3.5 text-[#BEF264]" />
                 <span>{showBulk ? "Satuan" : "Massal"}</span>
               </button>
             </div>
@@ -986,12 +985,12 @@ export function SessionManagerClient({
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Ketik nama pemain..."
-                    className="h-10 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                    className="h-10 flex-1 rounded-xl border border-[#334155] bg-[#0F172A] px-3 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:border-[#BEF264] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={busyAction === "add-player"}
-                    className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl bg-[#BEF264] px-4 text-xs font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     <span>{busyAction === "add-player" ? "..." : "Tambah"}</span>
@@ -1006,10 +1005,10 @@ export function SessionManagerClient({
                         key={cls}
                         type="button"
                         onClick={() => setNewClass(cls)}
-                        className={`h-9 rounded-xl border text-xs font-bold transition ${
+                        className={`h-9 rounded-xl border text-xs font-extrabold transition ${
                           active
-                            ? "border-emerald-600 bg-emerald-600 text-white"
-                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300"
+                            ? "border-[#BEF264] bg-[#BEF264] text-[#0F172A]"
+                            : "border-[#334155] bg-[#0F172A] text-[#94A3B8] hover:border-[#BEF264]/60 hover:text-[#F8FAFC]"
                         }`}
                       >
                         {cls}
@@ -1026,16 +1025,16 @@ export function SessionManagerClient({
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
                   placeholder={"Budi - A\nRina - B\nAndi - C\nSari - F"}
-                  className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#334155] bg-[#0F172A] p-2.5 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:border-[#BEF264] focus:outline-none"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-500">
-                    Format: <strong>Nama - Kelas</strong>
+                  <span className="text-[11px] text-[#94A3B8]">
+                    Format: <strong className="text-[#F8FAFC]">Nama - Kelas</strong>
                   </span>
                   <button
                     type="submit"
                     disabled={busyAction === "bulk-add"}
-                    className="inline-flex h-9 items-center gap-1 rounded-xl bg-slate-900 px-3.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                    className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#BEF264] px-3.5 text-xs font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50"
                   >
                     <ListPlus className="h-3.5 w-3.5" />
                     <span>Simpan Semua</span>
@@ -1046,22 +1045,22 @@ export function SessionManagerClient({
           </section>
 
           {/* Players Roster */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-7">
+          <section className="rounded-2xl border border-[#334155] bg-[#1E293B] p-4 lg:col-span-7">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-extrabold text-[#F8FAFC]">
                 Daftar Pemain ({checkedCount}/{players.length} Hadir)
               </h2>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#94A3B8]">
                 Centang = Hadir
               </span>
             </div>
 
             {players.length === 0 ? (
-              <p className="mt-3 rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
+              <p className="mt-3 rounded-xl bg-[#0F172A]/70 p-4 text-center text-xs text-[#94A3B8]">
                 Belum ada pemain. Tambahkan di form sebelah kiri.
               </p>
             ) : (
-              <div className="mt-3 max-h-[55vh] divide-y divide-slate-100 overflow-y-auto pr-1">
+              <div className="mt-3 max-h-[55vh] divide-y divide-[#334155]/80 overflow-y-auto pr-1">
                 {players.map((p) => (
                   <div
                     key={p.id}
@@ -1076,17 +1075,17 @@ export function SessionManagerClient({
                         title={p.checked ? "Tandai pulang" : "Tandai hadir"}
                       >
                         {p.checked ? (
-                          <CheckSquare className="h-4 w-4 text-emerald-600" />
+                          <CheckSquare className="h-4 w-4 text-[#BEF264]" />
                         ) : (
-                          <Square className="h-4 w-4 text-slate-300" />
+                          <Square className="h-4 w-4 text-[#334155]" />
                         )}
                       </button>
 
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-slate-800 sm:text-sm">
+                        <p className="truncate text-xs font-semibold text-[#F8FAFC] sm:text-sm">
                           {p.name}
                         </p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-[#94A3B8]">
                           {p.isCurrentlyPlaying
                             ? "Sedang main"
                             : p.checked
@@ -1104,7 +1103,7 @@ export function SessionManagerClient({
                         onChange={(e) =>
                           handleChangeClass(p.id, e.target.value as PlayerClass)
                         }
-                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-800"
+                        className="rounded-lg border border-[#334155] bg-[#0F172A] px-2 py-1 text-xs font-bold text-[#F8FAFC]"
                       >
                         {PLAYER_CLASSES.map((cls) => (
                           <option key={cls} value={cls}>
@@ -1119,7 +1118,7 @@ export function SessionManagerClient({
                           p.isCurrentlyPlaying || busyAction === `del-${p.id}`
                         }
                         onClick={() => handleDeletePlayer(p.id)}
-                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                        className="rounded-lg p-1 text-[#94A3B8] hover:bg-rose-500/15 hover:text-rose-300 disabled:opacity-30"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1134,12 +1133,12 @@ export function SessionManagerClient({
 
       {/* TAB 3: RIWAYAT */}
       {activeTab === "history" && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <section className="rounded-2xl border border-[#334155] bg-[#1E293B] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-extrabold text-[#F8FAFC]">
               Riwayat Pertandingan Selesai ({completedMatches.length})
             </h2>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-[#94A3B8]">
               {minPlayed === maxPlayed
                 ? `Semua hadir merata ${minPlayed}x main`
                 : `Rentang main: ${minPlayed}x – ${maxPlayed}x`}
@@ -1147,7 +1146,7 @@ export function SessionManagerClient({
           </div>
 
           {completedMatches.length === 0 ? (
-            <p className="mt-3 rounded-xl bg-slate-50 p-6 text-center text-xs text-slate-500">
+            <p className="mt-3 rounded-xl bg-[#0F172A]/70 p-6 text-center text-xs text-[#94A3B8]">
               Belum ada pertandingan yang selesai.
             </p>
           ) : (
@@ -1155,19 +1154,19 @@ export function SessionManagerClient({
               {completedMatches.map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#334155] bg-[#0F172A]/80 px-3.5 py-2.5 text-xs"
                 >
                   <div className="min-w-0">
-                    <span className="font-bold text-slate-700">
+                    <span className="font-bold text-[#BEF264]">
                       Lap {m.courtNumber} • R{m.roundNumber}
                     </span>
-                    <p className="mt-0.5 text-slate-600">
+                    <p className="mt-0.5 text-[#F8FAFC]">
                       {m.teamA.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}{" "}
-                      <span className="font-semibold text-slate-400">vs</span>{" "}
+                      <span className="font-semibold text-[#94A3B8]">vs</span>{" "}
                       {m.teamB.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  <span className="shrink-0 rounded-full bg-[#BEF264]/15 px-2 py-0.5 text-[10px] font-bold text-[#BEF264]">
                     Selesai
                   </span>
                 </div>
@@ -1177,35 +1176,35 @@ export function SessionManagerClient({
         </section>
       )}
 
-      {/* Replace Player Modal (Ganti Orang / Pulang Duluan) */}
+      {/* Replace Player Modal */}
       {replaceTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 text-slate-900 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#334155] bg-[#1E293B] p-5 text-[#F8FAFC] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#334155] pb-3">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-sm font-extrabold text-[#F8FAFC]">
                   Ganti Pemain • Lapangan {replaceTarget.courtNumber}
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Mengganti <strong>{replaceTarget.playerName}</strong> (Kelas{" "}
-                  {replaceTarget.playerClass})
+                <p className="text-xs text-[#94A3B8]">
+                  Mengganti <strong className="text-[#F8FAFC]">{replaceTarget.playerName}</strong>{" "}
+                  (Kelas {replaceTarget.playerClass})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setReplaceTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-lg p-1 text-[#94A3B8] hover:bg-[#334155] hover:text-[#F8FAFC]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs font-medium text-amber-950">
+            <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 p-2.5 text-xs font-medium text-amber-200">
               <input
                 type="checkbox"
                 checked={replaceMarkLeft}
                 onChange={(e) => setReplaceMarkLeft(e.target.checked)}
-                className="h-4 w-4 rounded border-amber-400 text-emerald-600"
+                className="h-4 w-4 rounded border-amber-400 accent-[#BEF264]"
               />
               <span>
                 Tandai <strong>{replaceTarget.playerName}</strong> sudah pulang
@@ -1213,11 +1212,11 @@ export function SessionManagerClient({
             </label>
 
             <div className="mt-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 1. Pilih dari Waiting List ({waitingList.length})
               </p>
               {waitingList.length === 0 ? (
-                <p className="mt-1.5 rounded-xl bg-slate-50 p-2.5 text-xs text-slate-500">
+                <p className="mt-1.5 rounded-xl bg-[#0F172A]/70 p-2.5 text-xs text-[#94A3B8]">
                   Waiting List kosong. Masukkan pengganti baru di bawah.
                 </p>
               ) : (
@@ -1228,11 +1227,11 @@ export function SessionManagerClient({
                       type="button"
                       disabled={busyAction === "replace-player"}
                       onClick={() => handleReplaceWithExisting(wp.id)}
-                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs transition hover:border-emerald-400 hover:bg-emerald-50/50 disabled:opacity-50"
+                      className="flex w-full items-center justify-between rounded-xl border border-[#334155] bg-[#0F172A] px-3 py-2 text-left text-xs transition hover:border-[#BEF264]/60 disabled:opacity-50"
                     >
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-[#F8FAFC]">
                         {wp.name}{" "}
-                        <span className="font-normal text-slate-400">
+                        <span className="font-normal text-[#94A3B8]">
                           ({wp.matchesPlayed}x)
                         </span>
                       </span>
@@ -1245,9 +1244,9 @@ export function SessionManagerClient({
 
             <form
               onSubmit={handleReplaceWithNew}
-              className="mt-4 border-t border-slate-100 pt-3"
+              className="mt-4 border-t border-[#334155] pt-3"
             >
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                 2. Atau Pengganti Baru
               </p>
               <div className="mt-2 flex gap-2">
@@ -1257,14 +1256,14 @@ export function SessionManagerClient({
                   value={replaceNewName}
                   onChange={(e) => setReplaceNewName(e.target.value)}
                   placeholder="Nama pengganti..."
-                  className="h-9 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                  className="h-9 flex-1 rounded-xl border border-[#334155] bg-[#0F172A] px-3 text-sm text-[#F8FAFC] placeholder:text-[#94A3B8]/60 focus:border-[#BEF264] focus:outline-none"
                 />
                 <select
                   value={replaceNewClass}
                   onChange={(e) =>
                     setReplaceNewClass(e.target.value as PlayerClass)
                   }
-                  className="h-9 rounded-xl border border-slate-300 bg-white px-2 text-xs font-bold text-slate-900"
+                  className="h-9 rounded-xl border border-[#334155] bg-[#0F172A] px-2 text-xs font-bold text-[#F8FAFC]"
                 >
                   {PLAYER_CLASSES.map((cls) => (
                     <option key={cls} value={cls}>
@@ -1276,7 +1275,7 @@ export function SessionManagerClient({
               <button
                 type="submit"
                 disabled={busyAction === "replace-player"}
-                className="mt-2.5 h-9 w-full rounded-xl bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="mt-2.5 h-9 w-full rounded-xl bg-[#BEF264] text-xs font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50"
               >
                 {busyAction === "replace-player"
                   ? "Mengganti..."

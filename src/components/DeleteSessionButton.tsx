@@ -56,7 +56,7 @@ export function DeleteSessionButton({
           type="button"
           disabled={loading}
           onClick={() => setConfirming(false)}
-          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+          className="rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1.5 text-xs font-semibold text-[#94A3B8] hover:text-[#F8FAFC]"
         >
           Batal
         </button>
@@ -70,10 +70,10 @@ export function DeleteSessionButton({
         type="button"
         onClick={() => setConfirming(true)}
         title={`Hapus sesi ${sessionTitle} dari database`}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
       >
         <Trash2 className="h-3.5 w-3.5" />
-        <span>Akhiri &amp; Hapus Sesi</span>
+        <span>Akhiri &amp; Hapus</span>
       </button>
     );
   }
@@ -87,7 +87,7 @@ export function DeleteSessionButton({
         setConfirming(true);
       }}
       title={`Hapus sesi ${sessionTitle}`}
-      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+      className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-[#94A3B8] transition hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300"
     >
       <Trash2 className="h-3 w-3" />
       <span>Hapus</span>

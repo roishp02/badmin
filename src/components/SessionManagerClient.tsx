@@ -18,13 +18,14 @@ import {
   Share2,
   Copy,
   Check,
-  Award,
   ListPlus,
   Minus,
   Plus,
   RefreshCw,
   LogOut,
   X,
+  FastForward,
+  BarChart3,
 } from "lucide-react";
 
 export interface SessionPlayerDTO {
@@ -114,56 +115,18 @@ export function SessionManagerClient({
   const [replaceNewName, setReplaceNewName] = useState("");
   const [replaceNewClass, setReplaceNewClass] = useState<PlayerClass>("C");
 
-  // Score inputs
-  const [scores, setScores] = useState<
-    Record<string, { a: string; b: string }>
-  >({});
   const [copied, setCopied] = useState(false);
 
   const ongoingMatches = matches.filter((m) => m.status === "ongoing");
   const completedMatches = matches.filter((m) => m.status === "completed");
-  const checkedCount = players.filter((p) => p.checked).length;
+  const checkedPlayers = players.filter((p) => p.checked);
+  const checkedCount = checkedPlayers.length;
 
-  // Leaderboard stats
-  const statsMap = new Map<
-    string,
-    { name: string; playerClass: PlayerClass; played: number; wins: number; losses: number }
-  >();
-  for (const m of completedMatches) {
-    const hasScore = m.teamAScore !== null && m.teamBScore !== null;
-    const aWon = hasScore && (m.teamAScore as number) > (m.teamBScore as number);
-    const bWon = hasScore && (m.teamBScore as number) > (m.teamAScore as number);
-
-    for (const p of m.teamA) {
-      const cur = statsMap.get(p.playerId) ?? {
-        name: p.name,
-        playerClass: p.playerClass,
-        played: 0,
-        wins: 0,
-        losses: 0,
-      };
-      cur.played += 1;
-      if (aWon) cur.wins += 1;
-      if (bWon) cur.losses += 1;
-      statsMap.set(p.playerId, cur);
-    }
-    for (const p of m.teamB) {
-      const cur = statsMap.get(p.playerId) ?? {
-        name: p.name,
-        playerClass: p.playerClass,
-        played: 0,
-        wins: 0,
-        losses: 0,
-      };
-      cur.played += 1;
-      if (bWon) cur.wins += 1;
-      if (aWon) cur.losses += 1;
-      statsMap.set(p.playerId, cur);
-    }
-  }
-  const leaderboard = Array.from(statsMap.entries())
-    .map(([playerId, s]) => ({ playerId, ...s }))
-    .sort((a, b) => b.wins - a.wins || a.losses - b.losses || b.played - a.played);
+  // Fairness summary stats for checked-in players
+  const playCounts = checkedPlayers.map((p) => p.matchesPlayed);
+  const minPlayed = playCounts.length > 0 ? Math.min(...playCounts) : 0;
+  const maxPlayed = playCounts.length > 0 ? Math.max(...playCounts) : 0;
+  const nextPriorityPlayers = waitingList.slice(0, 4);
 
   async function runAction(
     key: string,
@@ -337,21 +300,18 @@ export function SessionManagerClient({
     );
   }
 
-  async function handleCompleteMatch(matchId: string) {
-    const s = scores[matchId];
-    const body: Record<string, number> = {};
-    if (s?.a !== undefined && s.a !== "") body.teamAScore = Number(s.a);
-    if (s?.b !== undefined && s.b !== "") body.teamBScore = Number(s.b);
-
+  async function handleCompleteMatch(matchId: string, autoFillNext: boolean) {
     await runAction(
       `complete-${matchId}`,
       `/api/matches/${matchId}/complete`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ autoFillNext }),
       },
-      "Pertandingan ditandai selesai."
+      autoFillNext
+        ? "Pertandingan selesai & lapangan diisi ronde berikutnya."
+        : "Pertandingan ditandai selesai."
     );
   }
 
@@ -700,6 +660,48 @@ export function SessionManagerClient({
         </div>
       )}
 
+      {/* Fairness / Rotation Summary Bar */}
+      {checkedCount > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <BarChart3 className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-slate-900 sm:text-sm">
+                  Pemerataan Giliran Main
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {minPlayed === maxPlayed
+                    ? `Semua pemain hadir merata ${minPlayed}x main`
+                    : `Rentang main pemain hadir: ${minPlayed}x – ${maxPlayed}x`}
+                  {" • "}
+                  <strong>{completedMatches.length}</strong> pertandingan selesai
+                </p>
+              </div>
+            </div>
+
+            {nextPriorityPlayers.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Prioritas berikutnya:
+                </span>
+                {nextPriorityPlayers.map((p) => (
+                  <span
+                    key={p.id}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900"
+                  >
+                    <span>{p.name}</span>
+                    <span className="opacity-70">({p.matchesPlayed}x)</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* Active Courts Board */}
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -908,54 +910,30 @@ export function SessionManagerClient({
                   </div>
                 </div>
 
-                {/* Complete Match Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3">
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <input
-                      type="number"
-                      min={0}
-                      max={99}
-                      placeholder="Skor A"
-                      value={scores[match.id]?.a ?? ""}
-                      onChange={(e) =>
-                        setScores((prev) => ({
-                          ...prev,
-                          [match.id]: {
-                            a: e.target.value,
-                            b: prev[match.id]?.b ?? "",
-                          },
-                        }))
-                      }
-                      className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center text-xs text-slate-900"
-                    />
-                    <span className="font-bold text-slate-400">-</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={99}
-                      placeholder="Skor B"
-                      value={scores[match.id]?.b ?? ""}
-                      onChange={(e) =>
-                        setScores((prev) => ({
-                          ...prev,
-                          [match.id]: {
-                            a: prev[match.id]?.a ?? "",
-                            b: e.target.value,
-                          },
-                        }))
-                      }
-                      className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center text-xs text-slate-900"
-                    />
-                  </div>
+                {/* Complete Match Bar (No score input, 1-click Selesai & Isi Lagi) */}
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => handleCompleteMatch(match.id, false)}
+                    disabled={busyAction === `complete-${match.id}`}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Selesai Saja</span>
+                  </button>
 
                   <button
                     type="button"
-                    onClick={() => handleCompleteMatch(match.id)}
+                    onClick={() => handleCompleteMatch(match.id, true)}
                     disabled={busyAction === `complete-${match.id}`}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Selesai</span>
+                    <FastForward className="h-3.5 w-3.5" />
+                    <span>
+                      {busyAction === `complete-${match.id}`
+                        ? "Memproses..."
+                        : "Selesai & Isi Lagi"}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1130,58 +1108,6 @@ export function SessionManagerClient({
         </section>
       </div>
 
-      {/* Session Leaderboard */}
-      {leaderboard.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Statistik Sesi (Menang / Kalah)
-              </h2>
-              <p className="text-xs text-slate-500">
-                Rekap pertandingan selesai yang tercatat skornya.
-              </p>
-            </div>
-            <Award className="h-5 w-5 text-amber-500" />
-          </div>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[340px] text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-400">
-                  <th className="py-2 pr-3">Pemain</th>
-                  <th className="px-2 py-2 text-center">Main</th>
-                  <th className="px-2 py-2 text-center text-emerald-700">Menang</th>
-                  <th className="px-2 py-2 text-center text-rose-600">Kalah</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {leaderboard.map((row) => (
-                  <tr key={row.playerId}>
-                    <td className="py-2.5 pr-3">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-800">
-                          {row.name}
-                        </span>
-                        <SkillBadge playerClass={row.playerClass} compact />
-                      </div>
-                    </td>
-                    <td className="px-2 py-2.5 text-center font-mono font-semibold text-slate-700">
-                      {row.played}
-                    </td>
-                    <td className="px-2 py-2.5 text-center font-mono font-bold text-emerald-700">
-                      {row.wins}
-                    </td>
-                    <td className="px-2 py-2.5 text-center font-mono font-semibold text-rose-600">
-                      {row.losses}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
       {/* Completed Matches History */}
       {completedMatches.length > 0 && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
@@ -1196,7 +1122,7 @@ export function SessionManagerClient({
               >
                 <div className="min-w-0">
                   <span className="font-bold text-slate-700">
-                    Lap {m.courtNumber} (R{m.roundNumber})
+                    Lap {m.courtNumber} • Ronde {m.roundNumber}
                   </span>
                   <p className="mt-1 text-slate-600">
                     {m.teamA.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}{" "}
@@ -1204,15 +1130,9 @@ export function SessionManagerClient({
                     {m.teamB.map((p) => `${p.name} (${p.playerClass})`).join(" & ")}
                   </p>
                 </div>
-                <div className="shrink-0 text-right">
-                  {m.teamAScore !== null && m.teamBScore !== null ? (
-                    <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono font-bold text-slate-800">
-                      {m.teamAScore} - {m.teamBScore}
-                    </span>
-                  ) : (
-                    <span className="text-slate-400">Selesai</span>
-                  )}
-                </div>
+                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  Selesai
+                </span>
               </div>
             ))}
           </div>

@@ -21,11 +21,6 @@ export function Navbar() {
             </span>
           </div>
         </Link>
-
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#334155] bg-[#1E293B] px-3 py-1 text-xs font-bold text-[#BEF264]">
-          <span className="h-2 w-2 rounded-full bg-[#BEF264]" />
-          <span>Mode Admin</span>
-        </span>
       </div>
     </header>
   );

@@ -672,9 +672,14 @@ export function SessionManagerClient({
             )}
 
             {ongoingMatches.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#334155] bg-[#1E293B]/60 p-8 text-center">
-                <ShuttlecockIcon className="mx-auto h-8 w-8 text-[#BEF264]/60" />
-                <p className="mt-2 text-sm font-bold text-[#F8FAFC]">
+              <div className="rounded-2xl border border-dashed border-[#334155] bg-[#1E293B]/60 p-6 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/empty-court.jpg"
+                  alt="Kok dan raket bulutangkis siap bertanding"
+                  className="mx-auto h-24 w-24 rounded-2xl border border-[#334155] object-cover shadow-sm"
+                />
+                <p className="mt-3 text-sm font-bold text-[#F8FAFC]">
                   Belum ada lapangan yang bermain
                 </p>
                 <p className="mt-1 text-xs text-[#94A3B8]">

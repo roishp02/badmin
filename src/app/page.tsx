@@ -33,14 +33,10 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
-      {/* Pro Night-Court Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#334155] bg-[#1E293B] px-5 py-5 text-[#F8FAFC] shadow-lg sm:px-7 sm:py-6">
-        <div className="pointer-events-none absolute -right-6 -bottom-8 text-[#334155]/60">
-          <ShuttlecockIcon className="h-40 w-40 -rotate-12" />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="min-w-0">
+      {/* Pro Night-Court Hero Banner with Custom 3D Illustration */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#334155] bg-[#1E293B] p-4 text-[#F8FAFC] shadow-lg sm:p-6">
+        <div className="grid items-center gap-4 md:grid-cols-12">
+          <div className="min-w-0 md:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BEF264] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#0F172A]">
               <Zap className="h-3 w-3" />
               MABAR GANDA • KELAS A–F
@@ -49,11 +45,22 @@ export default async function HomePage() {
               Siap Main Hari Ini? Atur Lapangan Tanpa Drama!
             </h1>
             <p className="mt-1 max-w-xl text-xs text-[#94A3B8] sm:text-sm">
-              Masukkan nama pemain &amp; kelas A–F, sesuaikan jumlah lapangan, ganti pemain pulang awal, dan bagi pasangan ganda secara adil.
+              Masukkan nama pemain &amp; kelas A–F, atur jumlah lapangan fleksibel, ganti pemain pulang awal, dan bagi pasangan ganda secara adil.
             </p>
+            <div className="mt-4">
+              <CreateQuickSessionForm />
+            </div>
           </div>
-          <div className="shrink-0">
-            <CreateQuickSessionForm />
+
+          <div className="md:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-[#334155] bg-[#0F172A] shadow-md">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/hero-badminton.jpg"
+                alt="Ilustrasi raket dan kok bulutangkis mabar ganda"
+                className="h-36 w-full object-cover sm:h-44"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -115,10 +122,13 @@ export default async function HomePage() {
         </div>
 
         {sessions.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-[#334155] bg-[#1E293B]/70 p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#BEF264]/15 text-[#BEF264]">
-              <ShuttlecockIcon className="h-7 w-7" />
-            </div>
+          <div className="mt-4 rounded-3xl border border-dashed border-[#334155] bg-[#1E293B]/70 p-6 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/empty-court.jpg"
+              alt="Kok dan raket bulutangkis siap main"
+              className="mx-auto h-24 w-24 rounded-2xl border border-[#334155] object-cover shadow-sm"
+            />
             <p className="mt-3 text-base font-bold text-[#F8FAFC]">
               Belum ada jadwal mabar nih!
             </p>

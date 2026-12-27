@@ -7,9 +7,9 @@ export function Footer() {
   return (
     <footer className="mt-10 border-t border-[#334155] bg-[#1E293B]/70 text-[#94A3B8]">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:items-center sm:text-left">
           {/* Brand */}
-          <div className="flex items-start gap-3">
+          <div className="flex flex-col items-center gap-2.5 sm:flex-row sm:items-start sm:gap-3">
             <Link
               href="/"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#BEF264] text-[#0F172A] shadow-xs transition hover:bg-[#D9F99D]"
@@ -30,7 +30,7 @@ export function Footer() {
           </div>
 
           {/* Feature Highlights */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold sm:justify-end">
             <span className="rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[#F8FAFC]">
               Rotasi Adil
             </span>
@@ -44,7 +44,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="mt-5 flex flex-col items-start justify-between gap-2 border-t border-[#334155]/80 pt-4 text-[11px] text-[#94A3B8] sm:flex-row sm:items-center">
+        <div className="mt-5 flex flex-col items-center justify-between gap-2 border-t border-[#334155]/80 pt-4 text-center text-[11px] text-[#94A3B8] sm:flex-row sm:text-left">
           <p>&copy; {year} Badmin Mabar. All rights reserved.</p>
           <div className="inline-flex items-center gap-1.5 text-[#94A3B8]">
             <span className="h-2 w-2 rounded-full bg-[#BEF264]" />

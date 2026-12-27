@@ -452,9 +452,9 @@ export function SessionManagerClient({
 
   return (
     <div className="space-y-4">
-      {/* Compact Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#334155] bg-[#1E293B] p-3">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Compact Control Bar (Balanced on mobile, inline on desktop) */}
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-[#334155] bg-[#1E293B] p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
           {/* Court Stepper */}
           <div className="inline-flex items-center rounded-xl border border-[#334155] bg-[#0F172A] p-0.5">
             <button
@@ -485,13 +485,13 @@ export function SessionManagerClient({
             onClick={handleAddDynamicCourt}
             disabled={busyAction === "add-court"}
             title="Tambah 1 lapangan mendadak & langsung isi"
-            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#BEF264]/40 bg-[#BEF264]/10 px-2.5 text-xs font-bold text-[#BEF264] transition hover:bg-[#BEF264]/20 disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#BEF264]/40 bg-[#BEF264]/10 px-3 text-xs font-bold text-[#BEF264] transition hover:bg-[#BEF264]/20 disabled:opacity-40"
           >
             <PlusCircle className="h-3.5 w-3.5" />
             <span>+1 Lap &amp; Isi</span>
           </button>
 
-          <span className="hidden rounded-full border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-[#94A3B8] sm:inline-flex">
+          <span className="hidden rounded-full border border-[#334155] bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-[#94A3B8] md:inline-flex">
             <strong className="mr-1 text-[#F8FAFC]">{checkedCount}</strong> Hadir •{" "}
             {minPlayed === maxPlayed
               ? `Merata ${minPlayed}x`
@@ -503,7 +503,7 @@ export function SessionManagerClient({
           type="button"
           onClick={handleGenerateMatchmaking}
           disabled={busyAction === "matchmaking" || checkedCount < 4}
-          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#BEF264] px-4 text-xs font-extrabold text-[#0F172A] shadow-sm transition hover:bg-[#D9F99D] disabled:cursor-not-allowed disabled:bg-[#334155] disabled:text-[#94A3B8] sm:flex-none"
+          className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#BEF264] px-4 text-xs font-extrabold text-[#0F172A] shadow-sm transition hover:bg-[#D9F99D] disabled:cursor-not-allowed disabled:bg-[#334155] disabled:text-[#94A3B8] sm:h-9 sm:w-auto"
         >
           <Play className="h-3.5 w-3.5 fill-current" />
           <span>
@@ -855,13 +855,13 @@ export function SessionManagerClient({
                       </div>
                     </div>
 
-                    {/* Footer Buttons */}
-                    <div className="flex items-center justify-end gap-1.5 border-t border-[#334155] bg-[#0F172A]/60 px-3 py-2.5">
+                    {/* Footer Buttons (Balanced 2-col on mobile, right-aligned on desktop) */}
+                    <div className="grid grid-cols-2 gap-2 border-t border-[#334155] bg-[#0F172A]/60 px-3 py-2.5 sm:flex sm:items-center sm:justify-end sm:gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleCompleteMatch(match.id, false)}
                         disabled={busyAction === `complete-${match.id}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2.5 text-[11px] font-semibold text-[#94A3B8] hover:text-[#F8FAFC] disabled:opacity-50"
+                        className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2.5 text-[11px] font-semibold text-[#94A3B8] hover:text-[#F8FAFC] disabled:opacity-50 sm:h-8"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Selesai</span>
@@ -870,7 +870,7 @@ export function SessionManagerClient({
                         type="button"
                         onClick={() => handleCompleteMatch(match.id, true)}
                         disabled={busyAction === `complete-${match.id}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#BEF264] px-3 text-[11px] font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50"
+                        className="inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-[#BEF264] px-3 text-[11px] font-extrabold text-[#0F172A] hover:bg-[#D9F99D] disabled:opacity-50 sm:h-8"
                       >
                         <FastForward className="h-3.5 w-3.5" />
                         <span>

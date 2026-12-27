@@ -48,7 +48,7 @@ export function CreateQuickSessionForm() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#BEF264] px-5 py-2.5 text-sm font-extrabold text-[#0F172A] shadow-sm transition hover:bg-[#D9F99D]"
+        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#BEF264] px-5 py-2.5 text-sm font-extrabold text-[#0F172A] shadow-sm transition hover:bg-[#D9F99D] sm:w-auto"
       >
         <Plus className="h-4 w-4 stroke-[2.5]" />
         <span>Buat Sesi Mabar Baru</span>

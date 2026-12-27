@@ -186,7 +186,7 @@ export default async function SessionDetailPage({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex w-full items-center justify-end gap-1.5 border-t border-[#334155]/60 pt-2.5 sm:w-auto sm:border-t-0 sm:pt-0">
             <EditSessionModal
               sessionId={session.id}
               initialTitle={session.title}

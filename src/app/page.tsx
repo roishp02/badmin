@@ -35,7 +35,7 @@ export default async function HomePage() {
       {/* Pro Night-Court Hero Banner with Custom 3D Illustration */}
       <section className="relative overflow-hidden rounded-3xl border border-[#334155] bg-[#1E293B] p-4 text-[#F8FAFC] shadow-lg sm:p-6">
         <div className="grid items-center gap-4 md:grid-cols-12">
-          <div className="order-2 min-w-0 md:order-1 md:col-span-7">
+          <div className="order-2 min-w-0 text-center md:order-1 md:col-span-7 md:text-left">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BEF264] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#0F172A]">
               <Users className="h-3.5 w-3.5" />
               MABAR GANDA SEIMBANG
@@ -43,10 +43,10 @@ export default async function HomePage() {
             <h1 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-2xl">
               Siap Main Hari Ini? Atur Lapangan Tanpa Drama!
             </h1>
-            <p className="mt-1 max-w-xl text-xs text-[#94A3B8] sm:text-sm">
+            <p className="mx-auto mt-1 max-w-xl text-xs text-[#94A3B8] sm:text-sm md:mx-0">
               Masukkan nama pemain &amp; kelasnya, atur jumlah lapangan fleksibel, ganti pemain pulang awal, dan bagi pasangan ganda secara adil.
             </p>
-            <div className="mt-4">
+            <div className="mt-4 flex justify-center md:justify-start">
               <CreateQuickSessionForm />
             </div>
           </div>
@@ -64,38 +64,44 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Compact Quick Stats Strip */}
+      {/* Compact Quick Stats Strip (Centered on mobile, row on tablet/desktop) */}
       <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#334155] bg-[#1E293B] px-3.5 py-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#BEF264]/15 text-[#BEF264]">
+        <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#334155] bg-[#1E293B] px-2.5 py-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:text-left">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#BEF264]/15 text-[#BEF264] sm:h-9 sm:w-9">
             <CalendarDays className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[#94A3B8]">Sesi Aktif</p>
+            <p className="text-[10px] font-medium text-[#94A3B8] sm:text-[11px]">
+              Sesi Aktif
+            </p>
             <p className="text-base font-extrabold text-[#F8FAFC] sm:text-lg">
               {sessions.length}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-[#334155] bg-[#1E293B] px-3.5 py-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
+        <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#334155] bg-[#1E293B] px-2.5 py-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:text-left">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 sm:h-9 sm:w-9">
             <Users className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[#94A3B8]">Pemain</p>
+            <p className="text-[10px] font-medium text-[#94A3B8] sm:text-[11px]">
+              Pemain
+            </p>
             <p className="text-base font-extrabold text-[#F8FAFC] sm:text-lg">
               {totalPlayers}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-[#334155] bg-[#1E293B] px-3.5 py-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
+        <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#334155] bg-[#1E293B] px-2.5 py-3 text-center sm:flex-row sm:gap-3 sm:px-4 sm:text-left">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 sm:h-9 sm:w-9">
             <ShuttlecockIcon className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[#94A3B8]">Sedang Main</p>
+            <p className="text-[10px] font-medium text-[#94A3B8] sm:text-[11px]">
+              Sedang Main
+            </p>
             <p className="text-base font-extrabold text-[#F8FAFC] sm:text-lg">
               {totalOngoingCourts}{" "}
               <span className="text-xs font-semibold text-[#94A3B8]">Lap</span>

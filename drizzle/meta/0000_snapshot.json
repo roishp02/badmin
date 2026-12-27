@@ -1,197 +1,9 @@
 {
-  "id": "46c557e0-019b-4a66-b3cd-ee77733e18fc",
+  "id": "9075c9e1-432b-40cd-8cd0-60b3b38d685d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.communities": {
-      "name": "communities",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "city": {
-          "name": "city",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "default_venue": {
-          "name": "default_venue",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by_id": {
-          "name": "created_by_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "communities_created_by_id_users_id_fk": {
-          "name": "communities_created_by_id_users_id_fk",
-          "tableFrom": "communities",
-          "tableTo": "users",
-          "columnsFrom": [
-            "created_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "communities_slug_unique": {
-          "name": "communities_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.community_members": {
-      "name": "community_members",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "community_id": {
-          "name": "community_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "role": {
-          "name": "role",
-          "type": "community_role",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'member'"
-        },
-        "joined_at": {
-          "name": "joined_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "community_members_community_user_idx": {
-          "name": "community_members_community_user_idx",
-          "columns": [
-            {
-              "expression": "community_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "community_members_community_id_communities_id_fk": {
-          "name": "community_members_community_id_communities_id_fk",
-          "tableFrom": "community_members",
-          "tableTo": "communities",
-          "columnsFrom": [
-            "community_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "community_members_user_id_users_id_fk": {
-          "name": "community_members_user_id_users_id_fk",
-          "tableFrom": "community_members",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.mabar_sessions": {
       "name": "mabar_sessions",
       "schema": "",
@@ -203,8 +15,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "community_id": {
-          "name": "community_id",
+        "admin_id": {
+          "name": "admin_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -215,36 +27,25 @@
           "primaryKey": false,
           "notNull": true
         },
-        "session_date": {
-          "name": "session_date",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
         "location": {
           "name": "location",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "max_players": {
-          "name": "max_players",
-          "type": "integer",
+        "session_date": {
+          "name": "session_date",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
-          "default": 24
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
+          "default": "now()"
         },
         "court_count": {
           "name": "court_count",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 2
         },
         "status": {
           "name": "status",
@@ -253,12 +54,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'open'"
-        },
-        "created_by_id": {
-          "name": "created_by_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -277,30 +72,17 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "mabar_sessions_community_id_communities_id_fk": {
-          "name": "mabar_sessions_community_id_communities_id_fk",
+        "mabar_sessions_admin_id_users_id_fk": {
+          "name": "mabar_sessions_admin_id_users_id_fk",
           "tableFrom": "mabar_sessions",
-          "tableTo": "communities",
+          "tableTo": "users",
           "columnsFrom": [
-            "community_id"
+            "admin_id"
           ],
           "columnsTo": [
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "mabar_sessions_created_by_id_users_id_fk": {
-          "name": "mabar_sessions_created_by_id_users_id_fk",
-          "tableFrom": "mabar_sessions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "created_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -327,8 +109,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "user_id": {
-          "name": "user_id",
+        "player_id": {
+          "name": "player_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -348,8 +130,8 @@
         }
       },
       "indexes": {
-        "match_players_match_user_idx": {
-          "name": "match_players_match_user_idx",
+        "match_players_match_player_idx": {
+          "name": "match_players_match_player_idx",
           "columns": [
             {
               "expression": "match_id",
@@ -358,7 +140,7 @@
               "nulls": "last"
             },
             {
-              "expression": "user_id",
+              "expression": "player_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -411,12 +193,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "match_players_user_id_users_id_fk": {
-          "name": "match_players_user_id_users_id_fk",
+        "match_players_player_id_session_players_id_fk": {
+          "name": "match_players_player_id_session_players_id_fk",
           "tableFrom": "match_players",
-          "tableTo": "users",
+          "tableTo": "session_players",
           "columnsFrom": [
-            "user_id"
+            "player_id"
           ],
           "columnsTo": [
             "id"
@@ -524,8 +306,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.session_registrations": {
-      "name": "session_registrations",
+    "public.session_players": {
+      "name": "session_players",
       "schema": "",
       "columns": {
         "id": {
@@ -541,9 +323,16 @@
           "primaryKey": false,
           "notNull": true
         },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_class": {
+          "name": "player_class",
+          "type": "player_class",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },
@@ -552,65 +341,24 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": false
+          "default": true
         },
-        "checked_at": {
-          "name": "checked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "registered_at": {
-          "name": "registered_at",
+        "created_at": {
+          "name": "created_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         }
       },
-      "indexes": {
-        "session_registrations_session_user_idx": {
-          "name": "session_registrations_session_user_idx",
-          "columns": [
-            {
-              "expression": "session_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "session_registrations_session_id_mabar_sessions_id_fk": {
-          "name": "session_registrations_session_id_mabar_sessions_id_fk",
-          "tableFrom": "session_registrations",
+        "session_players_session_id_mabar_sessions_id_fk": {
+          "name": "session_players_session_id_mabar_sessions_id_fk",
+          "tableFrom": "session_players",
           "tableTo": "mabar_sessions",
           "columnsFrom": [
             "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "session_registrations_user_id_users_id_fk": {
-          "name": "session_registrations_user_id_users_id_fk",
-          "tableFrom": "session_registrations",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -648,38 +396,11 @@
           "primaryKey": false,
           "notNull": false
         },
-        "display_name": {
-          "name": "display_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "image": {
           "name": "image",
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "skill_level": {
-          "name": "skill_level",
-          "type": "skill_level",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "skill_updated_at": {
-          "name": "skill_updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "global_role": {
-          "name": "global_role",
-          "type": "global_role",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'user'"
         },
         "created_at": {
           "name": "created_at",
@@ -714,22 +435,6 @@
     }
   },
   "enums": {
-    "public.community_role": {
-      "name": "community_role",
-      "schema": "public",
-      "values": [
-        "member",
-        "admin"
-      ]
-    },
-    "public.global_role": {
-      "name": "global_role",
-      "schema": "public",
-      "values": [
-        "user",
-        "superadmin"
-      ]
-    },
     "public.match_status": {
       "name": "match_status",
       "schema": "public",
@@ -738,23 +443,25 @@
         "completed"
       ]
     },
+    "public.player_class": {
+      "name": "player_class",
+      "schema": "public",
+      "values": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    },
     "public.session_status": {
       "name": "session_status",
       "schema": "public",
       "values": [
         "open",
         "ongoing",
-        "completed",
-        "cancelled"
-      ]
-    },
-    "public.skill_level": {
-      "name": "skill_level",
-      "schema": "public",
-      "values": [
-        "Beginner",
-        "Intermediate",
-        "Pro"
+        "completed"
       ]
     },
     "public.team_side": {

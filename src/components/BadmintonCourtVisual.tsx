@@ -16,14 +16,12 @@ export function BadmintonCourtVisual() {
 
       {/* Authentic Badminton Court Diagram */}
       <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-emerald-300/60 bg-emerald-700/70 p-3 sm:p-4">
-        {/* Court SVG markings */}
         <svg
           viewBox="0 0 400 220"
           className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {/* Outer doubles boundary */}
           <rect
             x="10"
             y="10"
@@ -33,19 +31,14 @@ export function BadmintonCourtVisual() {
             stroke="#ffffff"
             strokeWidth="2"
           />
-          {/* Singles sidelines */}
           <line x1="10" y1="26" x2="390" y2="26" stroke="#ffffff" strokeWidth="1.5" />
           <line x1="10" y1="194" x2="390" y2="194" stroke="#ffffff" strokeWidth="1.5" />
-          {/* Doubles back service lines */}
           <line x1="34" y1="10" x2="34" y2="210" stroke="#ffffff" strokeWidth="1.5" />
           <line x1="366" y1="10" x2="366" y2="210" stroke="#ffffff" strokeWidth="1.5" />
-          {/* Short service lines */}
           <line x1="145" y1="10" x2="145" y2="210" stroke="#ffffff" strokeWidth="1.5" />
           <line x1="255" y1="10" x2="255" y2="210" stroke="#ffffff" strokeWidth="1.5" />
-          {/* Center line left & right */}
           <line x1="10" y1="110" x2="145" y2="110" stroke="#ffffff" strokeWidth="1.5" />
           <line x1="255" y1="110" x2="390" y2="110" stroke="#ffffff" strokeWidth="1.5" />
-          {/* Net center line */}
           <line
             x1="200"
             y1="4"
@@ -66,14 +59,14 @@ export function BadmintonCourtVisual() {
             </p>
             <div className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs">
               <span className="truncate font-semibold text-white">Pemain 1</span>
-              <span className="shrink-0 rounded-full bg-amber-400/25 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-                Pro
+              <span className="shrink-0 rounded-full bg-rose-400/25 px-2 py-0.5 text-[10px] font-bold text-rose-200">
+                Kelas A
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs">
               <span className="truncate font-semibold text-white">Pemain 2</span>
-              <span className="shrink-0 rounded-full bg-emerald-400/25 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                Beginner
+              <span className="shrink-0 rounded-full bg-emerald-400/25 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                Kelas F
               </span>
             </div>
           </div>
@@ -92,14 +85,14 @@ export function BadmintonCourtVisual() {
             </p>
             <div className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs">
               <span className="truncate font-semibold text-white">Pemain 3</span>
-              <span className="shrink-0 rounded-full bg-sky-400/25 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
-                Intermediate
+              <span className="shrink-0 rounded-full bg-sky-400/25 px-2 py-0.5 text-[10px] font-bold text-sky-200">
+                Kelas C
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs">
               <span className="truncate font-semibold text-white">Pemain 4</span>
-              <span className="shrink-0 rounded-full bg-sky-400/25 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
-                Intermediate
+              <span className="shrink-0 rounded-full bg-indigo-400/25 px-2 py-0.5 text-[10px] font-bold text-indigo-200">
+                Kelas D
               </span>
             </div>
           </div>
@@ -108,8 +101,8 @@ export function BadmintonCourtVisual() {
 
       {/* Footer status */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950/35 px-3 py-2 text-[11px] text-emerald-100/85">
-        <span>Hanya memproses pemain hadir (checked)</span>
-        <span className="font-semibold text-emerald-300">Rotasi Adil</span>
+        <span>Algoritma Kelas A–F otomatis &amp; adil</span>
+        <span className="font-semibold text-emerald-300">Siap Main</span>
       </div>
     </div>
   );

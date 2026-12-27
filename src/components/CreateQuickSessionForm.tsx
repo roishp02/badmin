@@ -4,47 +4,43 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 
-export function CreateCommunityButton({
-  profileComplete,
-}: {
-  profileComplete: boolean;
-}) {
+export function CreateQuickSessionForm() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [city, setCity] = useState("");
-  const [defaultVenue, setDefaultVenue] = useState("");
-  const [description, setDescription] = useState("");
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [courtCount, setCourtCount] = useState(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!profileComplete) return null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/communities", {
+    const res = await fetch("/api/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, city, defaultVenue, description }),
+      body: JSON.stringify({ title, location, courtCount }),
     });
 
     const data = await res.json().catch(() => ({}));
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Gagal membuat komunitas.");
+      setError(data.error ?? "Gagal membuat sesi mabar.");
       return;
     }
 
     setOpen(false);
-    setName("");
-    setCity("");
-    setDefaultVenue("");
-    setDescription("");
-    router.refresh();
+    setTitle("");
+    setLocation("");
+    setCourtCount(2);
+    if (data.session?.id) {
+      router.push(`/sessions/${data.session.id}`);
+    } else {
+      router.refresh();
+    }
   }
 
   return (
@@ -52,18 +48,18 @@ export function CreateCommunityButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-emerald-950 shadow-sm transition hover:bg-emerald-50"
       >
         <Plus className="h-4 w-4" />
-        <span>Buat Komunitas</span>
+        <span>Buat Sesi Mabar Baru</span>
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-bold text-slate-900">
-                Buat Komunitas Mabar Baru
+                Buat Sesi Mabar Baru
               </h2>
               <button
                 type="button"
@@ -77,60 +73,46 @@ export function CreateCommunityButton({
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Nama Komunitas
+                  Nama Sesi Mabar
                 </label>
                 <input
                   type="text"
                   required
-                  minLength={3}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Kemang Smashers"
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                  minLength={2}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Mabar Selasa Malam"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Kota / Wilayah
+                    Lokasi GOR (Opsional)
                   </label>
                   <input
                     type="text"
-                    required
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="Jakarta Selatan"
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="GOR Senayan"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    GOR Utama (Opsional)
+                    Jumlah Lapangan
                   </label>
                   <input
-                    type="text"
-                    value={defaultVenue}
-                    onChange={(e) => setDefaultVenue(e.target.value)}
-                    placeholder="GOR Kemang Raya"
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                    type="number"
+                    required
+                    min={1}
+                    max={20}
+                    value={courtCount}
+                    onChange={(e) => setCourtCount(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Deskripsi Singkat
-                </label>
-                <textarea
-                  required
-                  minLength={10}
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Jadwal rutin, rentang level pemain, dan info singkat komunitas..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
-                />
               </div>
 
               {error && (
@@ -152,7 +134,7 @@ export function CreateCommunityButton({
                   disabled={loading}
                   className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  {loading ? "Menyimpan..." : "Buat Komunitas"}
+                  {loading ? "Membuat..." : "Buat & Kelola"}
                 </button>
               </div>
             </form>

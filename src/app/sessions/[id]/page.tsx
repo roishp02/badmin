@@ -1,19 +1,14 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import {
-  communityMembers,
   mabarSessions,
   matches,
-  sessionRegistrations,
-  type SkillLevel,
+  sessionPlayers,
+  type PlayerClass,
 } from "@/db/schema";
 import { and, asc, eq } from "drizzle-orm";
-import {
-  getCurrentUser,
-  isCommunityAdmin,
-  isProfileComplete,
-} from "@/lib/auth-helpers";
+import { getCurrentAdmin } from "@/lib/auth-helpers";
 import { sortPlayersByFairness, type MatchmakingPlayer } from "@/lib/matchmaking";
 import {
   SessionManagerClient,
@@ -21,7 +16,7 @@ import {
   type SessionPlayerDTO,
 } from "@/components/SessionManagerClient";
 import { EditSessionModal } from "@/components/EditSessionModal";
-import { ArrowLeft, Calendar, MapPin, Shield } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -31,21 +26,21 @@ export default async function SessionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const user = await getCurrentUser();
-  const complete = user ? isProfileComplete(user) : false;
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    redirect("/login");
+  }
 
   const session = await db.query.mabarSessions.findFirst({
-    where: eq(mabarSessions.id, id),
+    where: and(eq(mabarSessions.id, id), eq(mabarSessions.adminId, admin.id)),
     with: {
-      community: true,
-      registrations: {
-        with: { user: true },
-        orderBy: [asc(sessionRegistrations.registeredAt)],
+      players: {
+        orderBy: [asc(sessionPlayers.createdAt)],
       },
       matches: {
         with: {
           players: {
-            with: { user: true },
+            with: { player: true },
           },
         },
         orderBy: [asc(matches.roundNumber), asc(matches.courtNumber)],
@@ -57,20 +52,6 @@ export default async function SessionDetailPage({
     notFound();
   }
 
-  const membership = user
-    ? await db.query.communityMembers.findFirst({
-        where: and(
-          eq(communityMembers.communityId, session.communityId),
-          eq(communityMembers.userId, user.id)
-        ),
-      })
-    : null;
-
-  const isAdmin = user
-    ? await isCommunityAdmin(user.id, session.communityId, user.globalRole)
-    : false;
-
-  // Compute per-player stats
   const matchesPlayedMap = new Map<string, number>();
   const lastPlayedRoundMap = new Map<string, number>();
   const currentlyPlayingSet = new Set<string>();
@@ -78,48 +59,42 @@ export default async function SessionDetailPage({
   for (const m of session.matches) {
     for (const mp of m.players) {
       matchesPlayedMap.set(
-        mp.userId,
-        (matchesPlayedMap.get(mp.userId) ?? 0) + 1
+        mp.playerId,
+        (matchesPlayedMap.get(mp.playerId) ?? 0) + 1
       );
-      const prev = lastPlayedRoundMap.get(mp.userId) ?? 0;
-      if (m.roundNumber > prev) lastPlayedRoundMap.set(mp.userId, m.roundNumber);
-      if (m.status === "ongoing") currentlyPlayingSet.add(mp.userId);
+      const prev = lastPlayedRoundMap.get(mp.playerId) ?? 0;
+      if (m.roundNumber > prev) lastPlayedRoundMap.set(mp.playerId, m.roundNumber);
+      if (m.status === "ongoing") currentlyPlayingSet.add(mp.playerId);
     }
   }
 
-  const playersDTO: SessionPlayerDTO[] = session.registrations.map((r) => ({
-    userId: r.userId,
-    displayName: r.user.displayName ?? r.user.name ?? r.user.email,
-    skillLevel: r.user.skillLevel,
-    checked: r.checked,
-    matchesPlayed: matchesPlayedMap.get(r.userId) ?? 0,
-    isCurrentlyPlaying: currentlyPlayingSet.has(r.userId),
+  const playersDTO: SessionPlayerDTO[] = session.players.map((p) => ({
+    id: p.id,
+    name: p.name,
+    playerClass: p.playerClass as PlayerClass,
+    checked: p.checked,
+    matchesPlayed: matchesPlayedMap.get(p.id) ?? 0,
+    isCurrentlyPlaying: currentlyPlayingSet.has(p.id),
   }));
 
-  // Waiting list = checked-in, not currently playing, sorted by fairness
-  const checkedAvailable: MatchmakingPlayer[] = session.registrations
-    .filter(
-      (r) =>
-        r.checked &&
-        r.user.skillLevel !== null &&
-        !currentlyPlayingSet.has(r.userId)
-    )
-    .map((r) => ({
-      id: r.userId,
-      displayName: r.user.displayName ?? r.user.name ?? r.user.email,
-      skillLevel: r.user.skillLevel as SkillLevel,
+  const checkedAvailable: MatchmakingPlayer[] = session.players
+    .filter((p) => p.checked && !currentlyPlayingSet.has(p.id))
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      playerClass: p.playerClass as PlayerClass,
       checked: true,
-      matchesPlayed: matchesPlayedMap.get(r.userId) ?? 0,
-      lastPlayedRound: lastPlayedRoundMap.get(r.userId) ?? null,
-      checkedAtMs: r.checkedAt
-        ? r.checkedAt.getTime()
-        : r.registeredAt.getTime(),
+      matchesPlayed: matchesPlayedMap.get(p.id) ?? 0,
+      lastPlayedRound: lastPlayedRoundMap.get(p.id) ?? null,
+      createdAtMs: p.createdAt.getTime(),
     }));
 
-  const sortedWaiting = sortPlayersByFairness(checkedAvailable).map((wp) => ({
-    userId: wp.id,
-    displayName: wp.displayName,
-    skillLevel: wp.skillLevel,
+  const sortedWaiting: SessionPlayerDTO[] = sortPlayersByFairness(
+    checkedAvailable
+  ).map((wp) => ({
+    id: wp.id,
+    name: wp.name,
+    playerClass: wp.playerClass,
     checked: true,
     matchesPlayed: wp.matchesPlayed,
     isCurrentlyPlaying: false,
@@ -137,129 +112,91 @@ export default async function SessionDetailPage({
       .filter((p) => p.team === "A")
       .sort((a, b) => a.slot - b.slot)
       .map((p) => ({
-        userId: p.userId,
-        displayName: p.user.displayName ?? p.user.name ?? p.user.email,
-        skillLevel: p.user.skillLevel,
+        playerId: p.playerId,
+        name: p.player.name,
+        playerClass: p.player.playerClass as PlayerClass,
         slot: p.slot,
       })),
     teamB: m.players
       .filter((p) => p.team === "B")
       .sort((a, b) => a.slot - b.slot)
       .map((p) => ({
-        userId: p.userId,
-        displayName: p.user.displayName ?? p.user.name ?? p.user.email,
-        skillLevel: p.user.skillLevel,
+        playerId: p.playerId,
+        name: p.player.name,
+        playerClass: p.player.playerClass as PlayerClass,
         slot: p.slot,
       })),
   }));
-
-  const isRegistered = user
-    ? session.registrations.some((r) => r.userId === user.id)
-    : false;
 
   const sessionDateLabel = session.sessionDate.toLocaleDateString("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
       <Link
-        href={`/communities/${session.communityId}`}
+        href="/"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-slate-900"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Kembali ke {session.community.name}</span>
+        <span>Kembali ke Daftar Sesi</span>
       </Link>
 
       {/* Session Header */}
-      <div className="mt-4 mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <div className="mt-4 mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:mb-8 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              {session.community.name}
-            </span>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${
-                session.status === "ongoing"
-                  ? "bg-amber-100 text-amber-800"
-                  : session.status === "completed"
-                    ? "bg-slate-100 text-slate-600"
-                    : session.status === "cancelled"
-                      ? "bg-rose-100 text-rose-700"
-                      : "bg-emerald-100 text-emerald-800"
-              }`}
-            >
-              {session.status === "ongoing"
-                ? "Sedang Berlangsung"
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${
+              session.status === "ongoing"
+                ? "bg-amber-100 text-amber-800"
                 : session.status === "completed"
-                  ? "Selesai"
-                  : session.status === "cancelled"
-                    ? "Dibatalkan"
-                    : "Pendaftaran Dibuka"}
-            </span>
-            {isAdmin && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
-                <Shield className="h-3 w-3" />
-                Admin Sesi
-              </span>
-            )}
-          </div>
+                  ? "bg-slate-100 text-slate-600"
+                  : "bg-emerald-100 text-emerald-800"
+            }`}
+          >
+            {session.status === "ongoing"
+              ? "Sedang Berlangsung"
+              : session.status === "completed"
+                ? "Selesai"
+                : "Persiapan"}
+          </span>
 
-          {isAdmin && (
-            <EditSessionModal
-              sessionId={session.id}
-              communityId={session.communityId}
-              initialTitle={session.title}
-              initialSessionDateIso={session.sessionDate.toISOString()}
-              initialLocation={session.location}
-              initialMaxPlayers={session.maxPlayers}
-              initialNotes={session.notes}
-              initialStatus={session.status}
-            />
-          )}
+          <EditSessionModal
+            sessionId={session.id}
+            initialTitle={session.title}
+            initialLocation={session.location}
+            initialCourtCount={session.courtCount}
+            initialStatus={session.status}
+          />
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           {session.title}
         </h1>
 
-        <div className="mt-3 flex flex-wrap gap-5 text-sm text-slate-600">
+        <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-slate-600 sm:text-sm">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-4 w-4 text-slate-400" />
             {sessionDateLabel}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-4 w-4 text-slate-400" />
-            {session.location}
-          </span>
+          {session.location && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-slate-400" />
+              {session.location}
+            </span>
+          )}
         </div>
-
-        {session.notes && (
-          <p className="mt-4 rounded-xl bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600">
-            <strong>Catatan:</strong> {session.notes}
-          </p>
-        )}
       </div>
 
       <SessionManagerClient
         sessionId={session.id}
         sessionTitle={session.title}
-        communityName={session.community.name}
         location={session.location}
         sessionDateLabel={sessionDateLabel}
-        sessionStatus={session.status}
-        maxPlayers={session.maxPlayers}
         initialCourtCount={session.courtCount}
-        isLoggedIn={Boolean(user)}
-        profileComplete={complete}
-        isCommunityMember={Boolean(membership) || user?.globalRole === "superadmin"}
-        isRegistered={isRegistered}
-        isAdmin={isAdmin}
         players={playersDTO}
         matches={matchesDTO}
         waitingList={sortedWaiting}

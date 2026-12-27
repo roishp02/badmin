@@ -1,5 +1,4 @@
 import "next-auth";
-import type { SkillLevel } from "@/db/schema";
 
 declare module "next-auth" {
   interface Session {
@@ -8,9 +7,6 @@ declare module "next-auth" {
       email: string;
       name?: string | null;
       image?: string | null;
-      displayName: string | null;
-      skillLevel: SkillLevel | null;
-      globalRole: "user" | "superadmin";
     };
   }
 }

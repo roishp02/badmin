@@ -1,15 +1,22 @@
-import type { SkillLevel } from "@/db/schema";
+import type { PlayerClass } from "@/db/schema";
 
-export const SKILL_SCORE_MAP: Record<SkillLevel, number> = {
-  Beginner: 1,
-  Intermediate: 2,
-  Pro: 3,
+/**
+ * Pemetaan bobot internal untuk Kelas A (tertinggi) sampai Kelas F (pemula).
+ * Digunakan oleh algoritma matchmaking ganda agar selisih kekuatan tim sekecil mungkin.
+ */
+export const CLASS_SCORE_MAP: Record<PlayerClass, number> = {
+  A: 6,
+  B: 5,
+  C: 4,
+  D: 3,
+  E: 2,
+  F: 1,
 };
 
 export interface MatchmakingPlayer {
   id: string;
-  displayName: string;
-  skillLevel: SkillLevel;
+  name: string;
+  playerClass: PlayerClass;
   checked: boolean;
   matchesPlayed: number;
   lastPlayedRound: number | null;
@@ -19,8 +26,8 @@ export interface MatchmakingPlayer {
   opponentHistory?: Record<string, number>;
   /** True if player is currently in an ongoing match on another court */
   isCurrentlyPlaying?: boolean;
-  /** Optional registration/check-in timestamp for deterministic tie-breaking */
-  checkedAtMs?: number;
+  /** Optional creation timestamp for deterministic tie-breaking */
+  createdAtMs?: number;
 }
 
 export interface GeneratedMatch {
@@ -48,13 +55,13 @@ interface TeamSplitCandidate {
   cost: number;
 }
 
-export function getSkillScore(level: SkillLevel): number {
-  return SKILL_SCORE_MAP[level];
+export function getClassScore(playerClass: PlayerClass): number {
+  return CLASS_SCORE_MAP[playerClass];
 }
 
 /**
  * Computes the cost of a specific 2v2 pairing.
- * Lower cost = better balance + fewer repeat partners/opponents.
+ * Lower cost = better balance + narrower class spread + fewer repeat partners/opponents.
  */
 function evaluatePairingCost(
   a1: MatchmakingPlayer,
@@ -62,9 +69,19 @@ function evaluatePairingCost(
   b1: MatchmakingPlayer,
   b2: MatchmakingPlayer
 ): TeamSplitCandidate {
-  const teamAScore = getSkillScore(a1.skillLevel) + getSkillScore(a2.skillLevel);
-  const teamBScore = getSkillScore(b1.skillLevel) + getSkillScore(b2.skillLevel);
+  const sA1 = getClassScore(a1.playerClass);
+  const sA2 = getClassScore(a2.playerClass);
+  const sB1 = getClassScore(b1.playerClass);
+  const sB2 = getClassScore(b2.playerClass);
+
+  const teamAScore = sA1 + sA2;
+  const teamBScore = sB1 + sB2;
   const scoreDiff = Math.abs(teamAScore - teamBScore);
+
+  // Also slightly prefer grouping closer skill tiers together when scoreDiff is equal
+  // e.g. A+B vs A+B is preferred over A+F vs C+D when multiple courts exist
+  const scores = [sA1, sA2, sB1, sB2];
+  const classSpread = Math.max(...scores) - Math.min(...scores);
 
   const repeatPartners =
     (a1.partnerHistory?.[a2.id] ?? 0) + (b1.partnerHistory?.[b2.id] ?? 0);
@@ -75,13 +92,14 @@ function evaluatePairingCost(
     (a2.opponentHistory?.[b1.id] ?? 0) +
     (a2.opponentHistory?.[b2.id] ?? 0);
 
-  // Heavily penalize scoreDiff, and add an extra cliff penalty for extreme mismatches (>= 3)
+  // Heavily penalize scoreDiff, with extra cliff penalty for extreme mismatches (>= 3)
   const extremePenalty = scoreDiff >= 3 ? 5000 : 0;
   const cost =
     scoreDiff * 1000 +
     extremePenalty +
-    repeatPartners * 50 +
-    repeatOpponents * 15;
+    repeatPartners * 60 +
+    repeatOpponents * 20 +
+    classSpread * 5;
 
   return {
     teamA: [a1, a2],
@@ -115,7 +133,7 @@ export function findBestSplitForFour(
  * Sorts players by fairness:
  * 1. Fewer matchesPlayed first
  * 2. Earlier lastPlayedRound (null = never played = highest priority)
- * 3. Earlier check-in time
+ * 3. Earlier added time
  * 4. Deterministic ID fallback
  */
 export function sortPlayersByFairness(
@@ -130,8 +148,8 @@ export function sortPlayersByFairness(
     if (roundA !== roundB) {
       return roundA - roundB;
     }
-    const timeA = a.checkedAtMs ?? 0;
-    const timeB = b.checkedAtMs ?? 0;
+    const timeA = a.createdAtMs ?? 0;
+    const timeB = b.createdAtMs ?? 0;
     if (timeA !== timeB) {
       return timeA - timeB;
     }
@@ -139,10 +157,6 @@ export function sortPlayersByFairness(
   });
 }
 
-/**
- * Exact partitioning for small number of courts (K <= 3, i.e. <= 12 players)
- * to guarantee globally minimal scoreDiff & repeat penalties across all courts.
- */
 function solveExactPartition(
   pool: MatchmakingPlayer[],
   courtsNeeded: number
@@ -158,7 +172,6 @@ function solveExactPartition(
   let bestTotalCost = Infinity;
   let bestMatches: TeamSplitCandidate[] = [];
 
-  // Fix index 0 to be in the first group to avoid duplicate permutations
   const first = pool[0];
   const n = pool.length;
 
@@ -173,7 +186,6 @@ function solveExactPartition(
         ] = [first, pool[i], pool[j], pool[k]];
         const match = findBestSplitForFour(group);
 
-        // Prune if already worse than bestTotalCost
         if (match.cost >= bestTotalCost) continue;
 
         const remaining = pool.filter(
@@ -194,11 +206,6 @@ function solveExactPartition(
   return bestMatches;
 }
 
-/**
- * Greedy best-match selection for larger pools (K >= 4 courts).
- * Always anchors on the highest-priority remaining player and finds the best
- * 3 partners/opponents from the remaining pool.
- */
 function solveGreedyPartition(
   pool: MatchmakingPlayer[],
   courtsNeeded: number
@@ -253,14 +260,14 @@ function solveGreedyPartition(
 }
 
 /**
- * Pure function to generate balanced doubles matches for the given court numbers.
+ * Pure function untuk matchmaking ganda seimbang (Kelas A–F).
  *
- * Rules:
- * 1. Only processes players with `checked === true` and not currently playing.
- * 2. Prioritizes fairness (fewest matches played, longest wait).
- * 3. Minimizes team skill point difference: abs((P1 + P2) - (P3 + P4)).
- * 4. Avoids repeat partners/opponents when skill balance is equal.
- * 5. Places leftover or overflow players into `waitingList`.
+ * Aturan:
+ * 1. Hanya memproses pemain dengan `checked === true` dan tidak sedang bertanding.
+ * 2. Memprioritaskan keadilan giliran (jumlah main paling sedikit & menunggu paling lama).
+ * 3. Meminimalkan selisih kekuatan tim: abs((P1 + P2) - (P3 + P4)) dengan bobot A=6..F=1.
+ * 4. Menghindari pasangan/lawan berulang dan ketimpangan ekstrem.
+ * 5. Sisa pemain ditempatkan ke `waitingList`.
  */
 export function generateBalancedDoublesMatches(
   players: MatchmakingPlayer[],
@@ -298,7 +305,6 @@ export function generateBalancedDoublesMatches(
       ? solveExactPartition(activePool, courtsToFill.length)
       : solveGreedyPartition(activePool, courtsToFill.length);
 
-  // Sort matches so lowest scoreDiff / court assignment is clean
   const matches: GeneratedMatch[] = rawMatches.map((m, idx) => ({
     courtNumber: courtsToFill[idx],
     teamA: m.teamA,

@@ -5,41 +5,24 @@ import { useRouter } from "next/navigation";
 import type { SessionStatus } from "@/db/schema";
 import { Pencil, Trash2, X } from "lucide-react";
 
-function toDateTimeLocal(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 export function EditSessionModal({
   sessionId,
-  communityId,
   initialTitle,
-  initialSessionDateIso,
   initialLocation,
-  initialMaxPlayers,
-  initialNotes,
+  initialCourtCount,
   initialStatus,
 }: {
   sessionId: string;
-  communityId: string;
   initialTitle: string;
-  initialSessionDateIso: string;
-  initialLocation: string;
-  initialMaxPlayers: number;
-  initialNotes: string | null;
+  initialLocation: string | null;
+  initialCourtCount: number;
   initialStatus: SessionStatus;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState(initialTitle);
-  const [sessionDate, setSessionDate] = useState(
-    toDateTimeLocal(initialSessionDateIso)
-  );
-  const [location, setLocation] = useState(initialLocation);
-  const [maxPlayers, setMaxPlayers] = useState(initialMaxPlayers);
-  const [notes, setNotes] = useState(initialNotes ?? "");
+  const [location, setLocation] = useState(initialLocation ?? "");
+  const [courtCount, setCourtCount] = useState(initialCourtCount);
   const [status, setStatus] = useState<SessionStatus>(initialStatus);
   const [loading, setLoading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -55,10 +38,8 @@ export function EditSessionModal({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title,
-        sessionDate,
         location,
-        maxPlayers,
-        notes,
+        courtCount,
         status,
       }),
     });
@@ -67,7 +48,7 @@ export function EditSessionModal({
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Gagal memperbarui sesi mabar.");
+      setError(data.error ?? "Gagal memperbarui sesi.");
       return;
     }
 
@@ -87,11 +68,11 @@ export function EditSessionModal({
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Gagal menghapus sesi mabar.");
+      setError(data.error ?? "Gagal menghapus sesi.");
       return;
     }
 
-    router.push(`/communities/${communityId}`);
+    router.push("/");
     router.refresh();
   }
 
@@ -107,12 +88,12 @@ export function EditSessionModal({
         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
       >
         <Pencil className="h-3.5 w-3.5" />
-        <span>Edit / Hapus Sesi</span>
+        <span>Edit / Hapus</span>
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h2 className="text-lg font-bold text-slate-900">
                 Edit Sesi Mabar
@@ -129,87 +110,60 @@ export function EditSessionModal({
             <form onSubmit={handleSave} className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Judul Sesi
+                  Nama Sesi
                 </label>
                 <input
                   type="text"
                   required
-                  minLength={3}
+                  minLength={2}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Tanggal &amp; Jam
-                  </label>
-                  <input
-                    type="datetime-local"
-                    required
-                    value={sessionDate}
-                    onChange={(e) => setSessionDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Kuota Maksimal
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={4}
-                    max={100}
-                    value={maxPlayers}
-                    onChange={(e) => setMaxPlayers(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Lokasi GOR
+                </label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Opsional"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
+                />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Lokasi GOR
+                    Jumlah Lapangan
                   </label>
                   <input
-                    type="text"
+                    type="number"
                     required
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
+                    min={1}
+                    max={20}
+                    value={courtCount}
+                    onChange={(e) => setCourtCount(Number(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Status Sesi
+                    Status
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as SessionStatus)}
                     className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                   >
-                    <option value="open">Pendaftaran Dibuka</option>
-                    <option value="ongoing">Sedang Berlangsung</option>
+                    <option value="open">Persiapan</option>
+                    <option value="ongoing">Berlangsung</option>
                     <option value="completed">Selesai</option>
-                    <option value="cancelled">Dibatalkan</option>
                   </select>
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Catatan
-                </label>
-                <textarea
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
-                />
               </div>
 
               {error && (
@@ -226,7 +180,7 @@ export function EditSessionModal({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>Hapus Sesi</span>
+                    <span>Hapus</span>
                   </button>
                 ) : (
                   <div className="flex items-center gap-2">
@@ -236,7 +190,7 @@ export function EditSessionModal({
                       onClick={handleDelete}
                       className="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
                     >
-                      Ya, Hapus Permanen
+                      Ya, Hapus
                     </button>
                     <button
                       type="button"
@@ -261,7 +215,7 @@ export function EditSessionModal({
                     disabled={loading}
                     className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
-                    {loading ? "Menyimpan..." : "Simpan Perubahan"}
+                    {loading ? "Menyimpan..." : "Simpan"}
                   </button>
                 </div>
               </div>

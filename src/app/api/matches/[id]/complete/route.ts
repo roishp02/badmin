@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { matches } from "@/db/schema";
-import { getCurrentUser, isCommunityAdmin } from "@/lib/auth-helpers";
+import { getCurrentAdmin } from "@/lib/auth-helpers";
 import { eq } from "drizzle-orm";
 
 const completeSchema = z.object({
@@ -15,8 +15,8 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id: matchId } = await context.params;
-  const user = await getCurrentUser();
-  if (!user) {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -26,22 +26,10 @@ export async function POST(
       session: true,
     },
   });
-  if (!match) {
+  if (!match || match.session.adminId !== admin.id) {
     return NextResponse.json(
       { error: "Pertandingan tidak ditemukan." },
       { status: 404 }
-    );
-  }
-
-  const admin = await isCommunityAdmin(
-    user.id,
-    match.session.communityId,
-    user.globalRole
-  );
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Hanya admin komunitas yang dapat menyelesaikan pertandingan." },
-      { status: 403 }
     );
   }
 

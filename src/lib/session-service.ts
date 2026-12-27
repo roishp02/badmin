@@ -3,13 +3,13 @@ import {
   mabarSessions,
   matches,
   matchPlayers,
-  sessionRegistrations,
-  type SkillLevel,
+  sessionPlayers,
+  type PlayerClass,
 } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import {
   generateBalancedDoublesMatches,
-  getSkillScore,
+  getClassScore,
   type MatchmakingPlayer,
 } from "./matchmaking";
 
@@ -31,12 +31,9 @@ export async function generateMatchesForFreeCourts(
       throw new Error("COURT_COUNT_REQUIRED");
     }
 
-    const registrations = await tx.query.sessionRegistrations.findMany({
-      where: eq(sessionRegistrations.sessionId, sessionId),
-      with: {
-        user: true,
-      },
-      orderBy: [asc(sessionRegistrations.registeredAt)],
+    const players = await tx.query.sessionPlayers.findMany({
+      where: eq(sessionPlayers.sessionId, sessionId),
+      orderBy: [asc(sessionPlayers.createdAt)],
     });
 
     const existingMatches = await tx.query.matches.findMany({
@@ -44,16 +41,15 @@ export async function generateMatchesForFreeCourts(
       with: {
         players: {
           with: {
-            user: true,
+            player: true,
           },
         },
       },
       orderBy: [asc(matches.roundNumber), asc(matches.courtNumber)],
     });
 
-    // Identify courts currently occupied by ongoing matches
     const occupiedCourts = new Set<number>();
-    const currentlyPlayingUserIds = new Set<string>();
+    const currentlyPlayingIds = new Set<string>();
     let maxRound = 0;
 
     const matchesPlayedMap = new Map<string, number>();
@@ -82,28 +78,31 @@ export async function generateMatchesForFreeCourts(
 
       for (const mp of m.players) {
         if (m.status === "ongoing") {
-          currentlyPlayingUserIds.add(mp.userId);
+          currentlyPlayingIds.add(mp.playerId);
         }
-        matchesPlayedMap.set(mp.userId, (matchesPlayedMap.get(mp.userId) ?? 0) + 1);
-        const prevRound = lastPlayedRoundMap.get(mp.userId) ?? 0;
+        matchesPlayedMap.set(
+          mp.playerId,
+          (matchesPlayedMap.get(mp.playerId) ?? 0) + 1
+        );
+        const prevRound = lastPlayedRoundMap.get(mp.playerId) ?? 0;
         if (m.roundNumber > prevRound) {
-          lastPlayedRoundMap.set(mp.userId, m.roundNumber);
+          lastPlayedRoundMap.set(mp.playerId, m.roundNumber);
         }
       }
 
       if (teamA.length === 2) {
-        bumpHistory(partnerHistoryMap, teamA[0].userId, teamA[1].userId);
-        bumpHistory(partnerHistoryMap, teamA[1].userId, teamA[0].userId);
+        bumpHistory(partnerHistoryMap, teamA[0].playerId, teamA[1].playerId);
+        bumpHistory(partnerHistoryMap, teamA[1].playerId, teamA[0].playerId);
       }
       if (teamB.length === 2) {
-        bumpHistory(partnerHistoryMap, teamB[0].userId, teamB[1].userId);
-        bumpHistory(partnerHistoryMap, teamB[1].userId, teamB[0].userId);
+        bumpHistory(partnerHistoryMap, teamB[0].playerId, teamB[1].playerId);
+        bumpHistory(partnerHistoryMap, teamB[1].playerId, teamB[0].playerId);
       }
 
       for (const a of teamA) {
         for (const b of teamB) {
-          bumpHistory(opponentHistoryMap, a.userId, b.userId);
-          bumpHistory(opponentHistoryMap, b.userId, a.userId);
+          bumpHistory(opponentHistoryMap, a.playerId, b.playerId);
+          bumpHistory(opponentHistoryMap, b.playerId, a.playerId);
         }
       }
     }
@@ -123,20 +122,18 @@ export async function generateMatchesForFreeCourts(
       };
     }
 
-    const matchmakingPlayers: MatchmakingPlayer[] = registrations
-      .filter((r) => r.user.skillLevel !== null)
-      .map((r) => ({
-        id: r.user.id,
-        displayName: r.user.displayName ?? r.user.name ?? r.user.email,
-        skillLevel: r.user.skillLevel as SkillLevel,
-        checked: r.checked,
-        matchesPlayed: matchesPlayedMap.get(r.user.id) ?? 0,
-        lastPlayedRound: lastPlayedRoundMap.get(r.user.id) ?? null,
-        partnerHistory: partnerHistoryMap.get(r.user.id) ?? {},
-        opponentHistory: opponentHistoryMap.get(r.user.id) ?? {},
-        isCurrentlyPlaying: currentlyPlayingUserIds.has(r.user.id),
-        checkedAtMs: r.checkedAt ? r.checkedAt.getTime() : r.registeredAt.getTime(),
-      }));
+    const matchmakingPlayers: MatchmakingPlayer[] = players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      playerClass: p.playerClass as PlayerClass,
+      checked: p.checked,
+      matchesPlayed: matchesPlayedMap.get(p.id) ?? 0,
+      lastPlayedRound: lastPlayedRoundMap.get(p.id) ?? null,
+      partnerHistory: partnerHistoryMap.get(p.id) ?? {},
+      opponentHistory: opponentHistoryMap.get(p.id) ?? {},
+      isCurrentlyPlaying: currentlyPlayingIds.has(p.id),
+      createdAtMs: p.createdAt.getTime(),
+    }));
 
     const result = generateBalancedDoublesMatches(matchmakingPlayers, freeCourts);
 
@@ -149,7 +146,6 @@ export async function generateMatchesForFreeCourts(
       };
     }
 
-    // If all courts were free, start a new round; if adding to ongoing courts, use current maxRound (or 1)
     const nextRound =
       occupiedCourts.size === 0 ? maxRound + 1 : Math.max(1, maxRound);
 
@@ -168,10 +164,10 @@ export async function generateMatchesForFreeCourts(
         .returning();
 
       await tx.insert(matchPlayers).values([
-        { matchId: insertedMatch.id, userId: gm.teamA[0].id, team: "A", slot: 1 },
-        { matchId: insertedMatch.id, userId: gm.teamA[1].id, team: "A", slot: 2 },
-        { matchId: insertedMatch.id, userId: gm.teamB[0].id, team: "B", slot: 1 },
-        { matchId: insertedMatch.id, userId: gm.teamB[1].id, team: "B", slot: 2 },
+        { matchId: insertedMatch.id, playerId: gm.teamA[0].id, team: "A", slot: 1 },
+        { matchId: insertedMatch.id, playerId: gm.teamA[1].id, team: "A", slot: 2 },
+        { matchId: insertedMatch.id, playerId: gm.teamB[0].id, team: "B", slot: 1 },
+        { matchId: insertedMatch.id, playerId: gm.teamB[1].id, team: "B", slot: 2 },
       ]);
 
       createdMatches.push(insertedMatch);
@@ -193,13 +189,13 @@ export async function generateMatchesForFreeCourts(
 }
 
 export function computeMatchScoreDiff(
-  players: Array<{ team: "A" | "B"; skillLevel: SkillLevel }>
+  players: Array<{ team: "A" | "B"; playerClass: PlayerClass }>
 ): number {
   const sumA = players
     .filter((p) => p.team === "A")
-    .reduce((acc, p) => acc + getSkillScore(p.skillLevel), 0);
+    .reduce((acc, p) => acc + getClassScore(p.playerClass), 0);
   const sumB = players
     .filter((p) => p.team === "B")
-    .reduce((acc, p) => acc + getSkillScore(p.skillLevel), 0);
+    .reduce((acc, p) => acc + getClassScore(p.playerClass), 0);
   return Math.abs(sumA - sumB);
 }

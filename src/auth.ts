@@ -54,9 +54,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (dbUser) {
           token.userId = dbUser.id;
-          token.displayName = dbUser.displayName;
-          token.skillLevel = dbUser.skillLevel;
-          token.globalRole = dbUser.globalRole;
         }
       }
       return token;
@@ -64,12 +61,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user && token.userId) {
         session.user.id = token.userId as string;
-        session.user.displayName = (token.displayName as string | null) ?? null;
-        session.user.skillLevel =
-          (token.skillLevel as "Beginner" | "Intermediate" | "Pro" | null) ??
-          null;
-        session.user.globalRole =
-          (token.globalRole as "user" | "superadmin") ?? "user";
       }
       return session;
     },

@@ -1,20 +1,16 @@
 import { auth } from "@/auth";
 import { db } from "@/db";
-import { communityMembers, users } from "@/db/schema";
+import { mabarSessions, users } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 
-export interface AuthenticatedUser {
+export interface AuthenticatedAdmin {
   id: string;
   email: string;
   name: string | null;
-  displayName: string | null;
   image: string | null;
-  skillLevel: "Beginner" | "Intermediate" | "Pro" | null;
-  skillUpdatedAt: Date | null;
-  globalRole: "user" | "superadmin";
 }
 
-export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+export async function getCurrentAdmin(): Promise<AuthenticatedAdmin | null> {
   const session = await auth();
   if (!session?.user?.email) return null;
 
@@ -25,23 +21,11 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   return dbUser ?? null;
 }
 
-export function isProfileComplete(user: Pick<AuthenticatedUser, "displayName" | "skillLevel">): boolean {
-  return Boolean(user.displayName && user.displayName.trim().length > 0 && user.skillLevel);
-}
-
-export async function isCommunityAdmin(
-  userId: string,
-  communityId: string,
-  globalRole?: "user" | "superadmin"
-): Promise<boolean> {
-  if (globalRole === "superadmin") return true;
-
-  const membership = await db.query.communityMembers.findFirst({
+export async function getOwnedSession(sessionId: string, adminId: string) {
+  return db.query.mabarSessions.findFirst({
     where: and(
-      eq(communityMembers.communityId, communityId),
-      eq(communityMembers.userId, userId)
+      eq(mabarSessions.id, sessionId),
+      eq(mabarSessions.adminId, adminId)
     ),
   });
-
-  return membership?.role === "admin";
 }

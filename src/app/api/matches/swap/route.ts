@@ -2,25 +2,24 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import {
-  mabarSessions,
   matches,
   matchPlayers,
-  sessionRegistrations,
-  type SkillLevel,
+  sessionPlayers,
+  type PlayerClass,
 } from "@/db/schema";
-import { getCurrentUser, isCommunityAdmin } from "@/lib/auth-helpers";
+import { getCurrentAdmin, getOwnedSession } from "@/lib/auth-helpers";
 import { and, eq } from "drizzle-orm";
 import { computeMatchScoreDiff } from "@/lib/session-service";
 
 const swapSchema = z.object({
   sessionId: z.string().uuid(),
-  firstUserId: z.string().uuid(),
-  secondUserId: z.string().uuid(),
+  firstPlayerId: z.string().uuid(),
+  secondPlayerId: z.string().uuid(),
 });
 
 export async function POST(req: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -33,44 +32,29 @@ export async function POST(req: Request) {
     );
   }
 
-  const { sessionId, firstUserId, secondUserId } = parsed.data;
-  if (firstUserId === secondUserId) {
+  const { sessionId, firstPlayerId, secondPlayerId } = parsed.data;
+  if (firstPlayerId === secondPlayerId) {
     return NextResponse.json(
       { error: "Pilih dua pemain yang berbeda untuk ditukar." },
       { status: 400 }
     );
   }
 
-  const session = await db.query.mabarSessions.findFirst({
-    where: eq(mabarSessions.id, sessionId),
-  });
+  const session = await getOwnedSession(sessionId, admin.id);
   if (!session) {
     return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
   }
 
-  const admin = await isCommunityAdmin(
-    user.id,
-    session.communityId,
-    user.globalRole
-  );
-  if (!admin) {
-    return NextResponse.json(
-      { error: "Hanya admin komunitas yang dapat menukar posisi pemain." },
-      { status: 403 }
-    );
-  }
-
   try {
     await db.transaction(async (tx) => {
-      // Verify both players are checked-in in this session
-      const regs = await tx.query.sessionRegistrations.findMany({
+      const checkedPlayers = await tx.query.sessionPlayers.findMany({
         where: and(
-          eq(sessionRegistrations.sessionId, sessionId),
-          eq(sessionRegistrations.checked, true)
+          eq(sessionPlayers.sessionId, sessionId),
+          eq(sessionPlayers.checked, true)
         ),
       });
-      const checkedSet = new Set(regs.map((r) => r.userId));
-      if (!checkedSet.has(firstUserId) || !checkedSet.has(secondUserId)) {
+      const checkedSet = new Set(checkedPlayers.map((p) => p.id));
+      if (!checkedSet.has(firstPlayerId) || !checkedSet.has(secondPlayerId)) {
         throw new Error("BOTH_PLAYERS_MUST_BE_CHECKED_IN");
       }
 
@@ -81,17 +65,17 @@ export async function POST(req: Request) {
         ),
         with: {
           players: {
-            with: { user: true },
+            with: { player: true },
           },
         },
       });
 
       const firstEntry = ongoingMatches
         .flatMap((m) => m.players)
-        .find((p) => p.userId === firstUserId);
+        .find((p) => p.playerId === firstPlayerId);
       const secondEntry = ongoingMatches
         .flatMap((m) => m.players)
-        .find((p) => p.userId === secondUserId);
+        .find((p) => p.playerId === secondPlayerId);
 
       if (!firstEntry && !secondEntry) {
         throw new Error("AT_LEAST_ONE_MUST_BE_IN_ONGOING_MATCH");
@@ -100,9 +84,6 @@ export async function POST(req: Request) {
       const affectedMatchIds = new Set<string>();
 
       if (firstEntry && secondEntry) {
-        // Both are in ongoing matches (same match or different matches)
-        // Temporarily avoid unique constraint collision by updating first to a placeholder?
-        // Better: delete both and re-insert swapped!
         affectedMatchIds.add(firstEntry.matchId);
         affectedMatchIds.add(secondEntry.matchId);
 
@@ -116,39 +97,37 @@ export async function POST(req: Request) {
         await tx.insert(matchPlayers).values([
           {
             matchId: firstEntry.matchId,
-            userId: secondUserId,
+            playerId: secondPlayerId,
             team: firstEntry.team,
             slot: firstEntry.slot,
           },
           {
             matchId: secondEntry.matchId,
-            userId: firstUserId,
+            playerId: firstPlayerId,
             team: secondEntry.team,
             slot: secondEntry.slot,
           },
         ]);
       } else {
-        // One is in an ongoing match, the other is on the waiting list
         const activeEntry = (firstEntry ?? secondEntry)!;
-        const waitingUserId = firstEntry ? secondUserId : firstUserId;
+        const waitingPlayerId = firstEntry ? secondPlayerId : firstPlayerId;
         affectedMatchIds.add(activeEntry.matchId);
 
         await tx
           .update(matchPlayers)
-          .set({ userId: waitingUserId })
+          .set({ playerId: waitingPlayerId })
           .where(eq(matchPlayers.id, activeEntry.id));
       }
 
-      // Recompute scoreDiff for all affected matches
       for (const mId of affectedMatchIds) {
         const updatedPlayers = await tx.query.matchPlayers.findMany({
           where: eq(matchPlayers.matchId, mId),
-          with: { user: true },
+          with: { player: true },
         });
         const newDiff = computeMatchScoreDiff(
           updatedPlayers.map((p) => ({
             team: p.team,
-            skillLevel: (p.user.skillLevel ?? "Beginner") as SkillLevel,
+            playerClass: p.player.playerClass as PlayerClass,
           }))
         );
         await tx

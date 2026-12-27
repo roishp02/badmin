@@ -1,20 +1,20 @@
 import { describe, it, expect } from "vitest";
 import {
   generateBalancedDoublesMatches,
-  getSkillScore,
+  getClassScore,
   type MatchmakingPlayer,
 } from "../matchmaking";
-import type { SkillLevel } from "@/db/schema";
+import type { PlayerClass } from "@/db/schema";
 
 function makePlayer(
   id: string,
-  skillLevel: SkillLevel,
+  playerClass: PlayerClass,
   overrides: Partial<MatchmakingPlayer> = {}
 ): MatchmakingPlayer {
   return {
     id,
-    displayName: `Player ${id}`,
-    skillLevel,
+    name: `Player ${id}`,
+    playerClass,
     checked: true,
     matchesPlayed: 0,
     lastPlayedRound: null,
@@ -22,21 +22,24 @@ function makePlayer(
   };
 }
 
-describe("Matchmaking Ganda Seimbang", () => {
-  it("memetakan skor level dengan benar", () => {
-    expect(getSkillScore("Beginner")).toBe(1);
-    expect(getSkillScore("Intermediate")).toBe(2);
-    expect(getSkillScore("Pro")).toBe(3);
+describe("Matchmaking Ganda Seimbang (Kelas A–F)", () => {
+  it("memetakan bobot Kelas A sampai F dengan benar (A=6 ... F=1)", () => {
+    expect(getClassScore("A")).toBe(6);
+    expect(getClassScore("B")).toBe(5);
+    expect(getClassScore("C")).toBe(4);
+    expect(getClassScore("D")).toBe(3);
+    expect(getClassScore("E")).toBe(2);
+    expect(getClassScore("F")).toBe(1);
   });
 
   it("hanya memproses pemain yang checked = true", () => {
     const players = [
-      makePlayer("1", "Pro", { checked: true }),
-      makePlayer("2", "Intermediate", { checked: true }),
-      makePlayer("3", "Intermediate", { checked: true }),
-      makePlayer("4", "Beginner", { checked: true }),
-      makePlayer("5", "Pro", { checked: false }),
-      makePlayer("6", "Pro", { checked: false }),
+      makePlayer("1", "A", { checked: true }),
+      makePlayer("2", "C", { checked: true }),
+      makePlayer("3", "B", { checked: true }),
+      makePlayer("4", "B", { checked: true }),
+      makePlayer("5", "A", { checked: false }),
+      makePlayer("6", "F", { checked: false }),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1, 2]);
@@ -51,32 +54,32 @@ describe("Matchmaking Ganda Seimbang", () => {
     expect(allIds).not.toContain("6");
   });
 
-  it("menghasilkan selisih 0 untuk Pro + Beginner vs Intermediate + Intermediate", () => {
+  it("menghasilkan selisih 0 untuk A + F (7) vs C + D (7)", () => {
     const players = [
-      makePlayer("pro1", "Pro"),
-      makePlayer("int1", "Intermediate"),
-      makePlayer("int2", "Intermediate"),
-      makePlayer("beg1", "Beginner"),
+      makePlayer("pA", "A"),
+      makePlayer("pC", "C"),
+      makePlayer("pD", "D"),
+      makePlayer("pF", "F"),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1]);
     expect(result.matches).toHaveLength(1);
     const match = result.matches[0];
     expect(match.scoreDiff).toBe(0);
-    expect(match.teamAScore).toBe(4);
-    expect(match.teamBScore).toBe(4);
+    expect(match.teamAScore).toBe(7);
+    expect(match.teamBScore).toBe(7);
   });
 
-  it("mengoptimalkan 2 lapangan (8 pemain) agar kedua lapangan seimbang (scoreDiff = 0)", () => {
+  it("mengoptimalkan 2 lapangan (8 pemain campuran A–F) agar kedua lapangan seimbang", () => {
     const players = [
-      makePlayer("p1", "Pro"),
-      makePlayer("p2", "Pro"),
-      makePlayer("i1", "Intermediate"),
-      makePlayer("i2", "Intermediate"),
-      makePlayer("i3", "Intermediate"),
-      makePlayer("i4", "Intermediate"),
-      makePlayer("b1", "Beginner"),
-      makePlayer("b2", "Beginner"),
+      makePlayer("p1", "A"),
+      makePlayer("p2", "A"),
+      makePlayer("p3", "B"),
+      makePlayer("p4", "B"),
+      makePlayer("p5", "E"),
+      makePlayer("p6", "E"),
+      makePlayer("p7", "F"),
+      makePlayer("p8", "F"),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1, 2]);
@@ -88,13 +91,13 @@ describe("Matchmaking Ganda Seimbang", () => {
 
   it("menempatkan sisa pemain (tidak kelipatan 4) ke Waiting List", () => {
     const players = [
-      makePlayer("1", "Pro"),
-      makePlayer("2", "Pro"),
-      makePlayer("3", "Intermediate"),
-      makePlayer("4", "Intermediate"),
-      makePlayer("5", "Beginner"),
-      makePlayer("6", "Beginner"),
-      makePlayer("7", "Intermediate"),
+      makePlayer("1", "A"),
+      makePlayer("2", "B"),
+      makePlayer("3", "C"),
+      makePlayer("4", "D"),
+      makePlayer("5", "E"),
+      makePlayer("6", "F"),
+      makePlayer("7", "C"),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1, 2]);
@@ -104,9 +107,9 @@ describe("Matchmaking Ganda Seimbang", () => {
 
   it("mengembalikan 0 pertandingan dan semua di waiting list jika pemain hadir < 4", () => {
     const players = [
-      makePlayer("1", "Pro"),
-      makePlayer("2", "Intermediate"),
-      makePlayer("3", "Beginner"),
+      makePlayer("1", "A"),
+      makePlayer("2", "C"),
+      makePlayer("3", "F"),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1]);
@@ -116,12 +119,12 @@ describe("Matchmaking Ganda Seimbang", () => {
 
   it("memprioritaskan pemain dengan jumlah main paling sedikit & menunggu paling lama", () => {
     const players = [
-      makePlayer("busy1", "Pro", { matchesPlayed: 2, lastPlayedRound: 2 }),
-      makePlayer("busy2", "Intermediate", { matchesPlayed: 2, lastPlayedRound: 2 }),
-      makePlayer("wait1", "Pro", { matchesPlayed: 1, lastPlayedRound: 1 }),
-      makePlayer("wait2", "Beginner", { matchesPlayed: 1, lastPlayedRound: 1 }),
-      makePlayer("fresh1", "Intermediate", { matchesPlayed: 0, lastPlayedRound: null }),
-      makePlayer("fresh2", "Intermediate", { matchesPlayed: 0, lastPlayedRound: null }),
+      makePlayer("busy1", "A", { matchesPlayed: 2, lastPlayedRound: 2 }),
+      makePlayer("busy2", "C", { matchesPlayed: 2, lastPlayedRound: 2 }),
+      makePlayer("wait1", "A", { matchesPlayed: 1, lastPlayedRound: 1 }),
+      makePlayer("wait2", "D", { matchesPlayed: 1, lastPlayedRound: 1 }),
+      makePlayer("fresh1", "B", { matchesPlayed: 0, lastPlayedRound: null }),
+      makePlayer("fresh2", "C", { matchesPlayed: 0, lastPlayedRound: null }),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1]);
@@ -142,10 +145,10 @@ describe("Matchmaking Ganda Seimbang", () => {
 
   it("menghindari pasangan yang sama berulang kali ketika keseimbangan skor sama", () => {
     const players = [
-      makePlayer("a", "Intermediate", { partnerHistory: { b: 3 } }),
-      makePlayer("b", "Intermediate", { partnerHistory: { a: 3 } }),
-      makePlayer("c", "Intermediate"),
-      makePlayer("d", "Intermediate"),
+      makePlayer("a", "C", { partnerHistory: { b: 3 } }),
+      makePlayer("b", "C", { partnerHistory: { a: 3 } }),
+      makePlayer("c", "C"),
+      makePlayer("d", "C"),
     ];
 
     const result = generateBalancedDoublesMatches(players, [1]);
@@ -159,18 +162,17 @@ describe("Matchmaking Ganda Seimbang", () => {
 
   it("mendukung penambahan lapangan dinamis tanpa mengganggu pemain yang sedang bertanding", () => {
     const players = [
-      makePlayer("1", "Pro", { isCurrentlyPlaying: true }),
-      makePlayer("2", "Pro", { isCurrentlyPlaying: true }),
-      makePlayer("3", "Intermediate", { isCurrentlyPlaying: true }),
-      makePlayer("4", "Intermediate", { isCurrentlyPlaying: true }),
-      makePlayer("5", "Pro", { isCurrentlyPlaying: false }),
-      makePlayer("6", "Beginner", { isCurrentlyPlaying: false }),
-      makePlayer("7", "Intermediate", { isCurrentlyPlaying: false }),
-      makePlayer("8", "Intermediate", { isCurrentlyPlaying: false }),
-      makePlayer("9", "Beginner", { isCurrentlyPlaying: false }),
+      makePlayer("1", "A", { isCurrentlyPlaying: true }),
+      makePlayer("2", "B", { isCurrentlyPlaying: true }),
+      makePlayer("3", "A", { isCurrentlyPlaying: true }),
+      makePlayer("4", "B", { isCurrentlyPlaying: true }),
+      makePlayer("5", "B", { isCurrentlyPlaying: false }),
+      makePlayer("6", "E", { isCurrentlyPlaying: false }),
+      makePlayer("7", "C", { isCurrentlyPlaying: false }),
+      makePlayer("8", "D", { isCurrentlyPlaying: false }),
+      makePlayer("9", "F", { isCurrentlyPlaying: false }),
     ];
 
-    // Admin dynamically adds court 3
     const result = generateBalancedDoublesMatches(players, [3]);
     expect(result.excludedBusyCount).toBe(4);
     expect(result.matches).toHaveLength(1);
@@ -180,11 +182,11 @@ describe("Matchmaking Ganda Seimbang", () => {
     expect(result.waitingList[0].id).toBe("9");
   });
 
-  it("menangani 4 lapangan (16+ pemain) dengan cepat dan seimbang", () => {
-    const players: MatchmakingPlayer[] = Array.from({ length: 18 }, (_, i) => {
-      const levels: SkillLevel[] = ["Beginner", "Intermediate", "Pro"];
-      return makePlayer(`p${i + 1}`, levels[i % 3]);
-    });
+  it("menangani 4 lapangan (18 pemain campuran A–F) dengan cepat dan seimbang", () => {
+    const classes: PlayerClass[] = ["A", "B", "C", "D", "E", "F"];
+    const players: MatchmakingPlayer[] = Array.from({ length: 18 }, (_, i) =>
+      makePlayer(`p${i + 1}`, classes[i % 6])
+    );
 
     const result = generateBalancedDoublesMatches(players, [1, 2, 3, 4]);
     expect(result.matches).toHaveLength(4);

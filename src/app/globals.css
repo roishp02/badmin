@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #f5f7f6;
   --foreground: #0f172a;
 }
 
@@ -27,12 +27,4 @@ body {
     color: #0f172a;
     background-color: #ffffff;
   }
-}
-
-/* Subtle badminton court grid pattern for hero & court surfaces */
-.bg-court-pattern {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
 }

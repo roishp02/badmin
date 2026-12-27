@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PLAYER_CLASSES, type PlayerClass } from "@/db/schema";
 import { SkillBadge } from "./SkillBadge";
+import { ShuttlecockIcon } from "./ShuttlecockIcon";
 import {
   CheckSquare,
   Square,
@@ -702,10 +703,11 @@ export function SessionManagerClient({
                   >
                     <div className="flex items-center justify-between bg-emerald-700 px-4 py-2.5 text-white">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold">
+                        <ShuttlecockIcon className="h-4 w-4 text-lime-300" />
+                        <span className="text-sm font-extrabold">
                           Lapangan {match.courtNumber}
                         </span>
-                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium">
+                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">
                           R{match.roundNumber}
                         </span>
                       </div>
@@ -782,6 +784,13 @@ export function SessionManagerClient({
                             );
                           })}
                         </div>
+                      </div>
+
+                      {/* VS Net Divider Pill */}
+                      <div className="relative flex items-center justify-center py-0">
+                        <span className="-my-2.5 z-10 rounded-full border border-emerald-200 bg-lime-100 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-emerald-900 shadow-2xs">
+                          VS
+                        </span>
                       </div>
 
                       {/* Tim B */}

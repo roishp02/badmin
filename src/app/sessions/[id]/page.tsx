@@ -132,35 +132,55 @@ export default async function SessionDetailPage({
   });
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-slate-900"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Kembali ke Daftar Sesi</span>
-      </Link>
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+      {/* Compact Session Header */}
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-xs sm:px-5 sm:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/"
+              title="Kembali ke Daftar Sesi"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-xl">
+                  {session.title}
+                </h1>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                    session.status === "ongoing"
+                      ? "bg-amber-100 text-amber-800"
+                      : session.status === "completed"
+                        ? "bg-slate-100 text-slate-600"
+                        : "bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  {session.status === "ongoing"
+                    ? "Berlangsung"
+                    : session.status === "completed"
+                      ? "Selesai"
+                      : "Persiapan"}
+                </span>
+              </div>
+              <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500 sm:text-xs">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3 w-3 text-slate-400" />
+                  {sessionDateLabel}
+                </span>
+                {session.location && (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-slate-400" />
+                    {session.location}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
 
-      {/* Session Header */}
-      <div className="mt-4 mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:mb-8 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${
-              session.status === "ongoing"
-                ? "bg-amber-100 text-amber-800"
-                : session.status === "completed"
-                  ? "bg-slate-100 text-slate-600"
-                  : "bg-emerald-100 text-emerald-800"
-            }`}
-          >
-            {session.status === "ongoing"
-              ? "Sedang Berlangsung"
-              : session.status === "completed"
-                ? "Selesai"
-                : "Persiapan"}
-          </span>
-
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <EditSessionModal
               sessionId={session.id}
               initialTitle={session.title}
@@ -175,23 +195,6 @@ export default async function SessionDetailPage({
               redirectToHome
             />
           </div>
-        </div>
-
-        <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          {session.title}
-        </h1>
-
-        <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-slate-600 sm:text-sm">
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar className="h-4 w-4 text-slate-400" />
-            {sessionDateLabel}
-          </span>
-          {session.location && (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-slate-400" />
-              {session.location}
-            </span>
-          )}
         </div>
       </div>
 

@@ -29,24 +29,8 @@ export const matchStatusEnum = pgEnum("match_status", ["ongoing", "completed"]);
 
 export const teamSideEnum = pgEnum("team_side", ["A", "B"]);
 
-export const users = pgTable("users", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  email: text("email").notNull().unique(),
-  name: text("name"),
-  image: text("image"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
 export const mabarSessions = pgTable("mabar_sessions", {
   id: uuid("id").defaultRandom().primaryKey(),
-  adminId: uuid("admin_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   location: text("location"),
   sessionDate: timestamp("session_date", { withTimezone: true })
@@ -119,21 +103,10 @@ export const matchPlayers = pgTable(
 );
 
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
-  sessions: many(mabarSessions),
+export const mabarSessionsRelations = relations(mabarSessions, ({ many }) => ({
+  players: many(sessionPlayers),
+  matches: many(matches),
 }));
-
-export const mabarSessionsRelations = relations(
-  mabarSessions,
-  ({ one, many }) => ({
-    admin: one(users, {
-      fields: [mabarSessions.adminId],
-      references: [users.id],
-    }),
-    players: many(sessionPlayers),
-    matches: many(matches),
-  })
-);
 
 export const sessionPlayersRelations = relations(
   sessionPlayers,

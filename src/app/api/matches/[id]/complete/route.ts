@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { matches } from "@/db/schema";
-import { getCurrentAdmin } from "@/lib/auth-helpers";
 import { eq } from "drizzle-orm";
 
 const completeSchema = z.object({
@@ -15,18 +14,11 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id: matchId } = await context.params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   const match = await db.query.matches.findFirst({
     where: eq(matches.id, matchId),
-    with: {
-      session: true,
-    },
   });
-  if (!match || match.session.adminId !== admin.id) {
+  if (!match) {
     return NextResponse.json(
       { error: "Pertandingan tidak ditemukan." },
       { status: 404 }

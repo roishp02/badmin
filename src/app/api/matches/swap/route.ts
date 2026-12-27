@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import {
+  mabarSessions,
   matches,
   matchPlayers,
   sessionPlayers,
   type PlayerClass,
 } from "@/db/schema";
-import { getCurrentAdmin, getOwnedSession } from "@/lib/auth-helpers";
 import { and, eq } from "drizzle-orm";
 import { computeMatchScoreDiff } from "@/lib/session-service";
 
@@ -18,11 +18,6 @@ const swapSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const body = await req.json().catch(() => null);
   const parsed = swapSchema.safeParse(body);
   if (!parsed.success) {
@@ -40,7 +35,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const session = await getOwnedSession(sessionId, admin.id);
+  const session = await db.query.mabarSessions.findFirst({
+    where: eq(mabarSessions.id, sessionId),
+  });
   if (!session) {
     return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
   }
@@ -142,7 +139,7 @@ export async function POST(req: Request) {
     const msg = err instanceof Error ? err.message : "Gagal menukar pemain";
     if (msg === "BOTH_PLAYERS_MUST_BE_CHECKED_IN") {
       return NextResponse.json(
-        { error: "Kedua pemain harus berstatus hadir (checked) di sesi ini." },
+        { error: "Kedua pemain harus berstatus hadir di sesi ini." },
         { status: 400 }
       );
     }

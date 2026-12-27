@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import { sessionPlayers } from "@/db/schema";
-import { getCurrentAdmin, getOwnedSession } from "@/lib/auth-helpers";
+import { mabarSessions, sessionPlayers } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 const singlePlayerSchema = z.object({
   name: z.string().trim().min(1, "Nama pemain wajib diisi").max(60),
@@ -19,12 +19,10 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id: sessionId } = await context.params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
-  const session = await getOwnedSession(sessionId, admin.id);
+  const session = await db.query.mabarSessions.findFirst({
+    where: eq(mabarSessions.id, sessionId),
+  });
   if (!session) {
     return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
   }
@@ -34,7 +32,6 @@ export async function POST(
     return NextResponse.json({ error: "Data pemain tidak valid." }, { status: 400 });
   }
 
-  // Support either { players: [...] } or { name, playerClass }
   if (Array.isArray(body.players)) {
     const parsed = bulkSchema.safeParse(body);
     if (!parsed.success) {

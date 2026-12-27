@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { mabarSessions } from "@/db/schema";
-import { getCurrentAdmin, getOwnedSession } from "@/lib/auth-helpers";
 import { eq } from "drizzle-orm";
 
 const updateSessionSchema = z.object({
@@ -17,12 +16,10 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id: sessionId } = await context.params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
-  const existing = await getOwnedSession(sessionId, admin.id);
+  const existing = await db.query.mabarSessions.findFirst({
+    where: eq(mabarSessions.id, sessionId),
+  });
   if (!existing) {
     return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
   }
@@ -60,16 +57,6 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id: sessionId } = await context.params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const existing = await getOwnedSession(sessionId, admin.id);
-  if (!existing) {
-    return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
-  }
-
   await db.delete(mabarSessions).where(eq(mabarSessions.id, sessionId));
   return NextResponse.json({ ok: true });
 }

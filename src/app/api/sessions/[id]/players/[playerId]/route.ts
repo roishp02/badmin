@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { matches, sessionPlayers } from "@/db/schema";
-import { getCurrentAdmin, getOwnedSession } from "@/lib/auth-helpers";
 import { and, eq } from "drizzle-orm";
 
 const updatePlayerSchema = z.object({
@@ -16,15 +15,6 @@ export async function PATCH(
   context: { params: Promise<{ id: string; playerId: string }> }
 ) {
   const { id: sessionId, playerId } = await context.params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const session = await getOwnedSession(sessionId, admin.id);
-  if (!session) {
-    return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
-  }
 
   const body = await req.json().catch(() => null);
   const parsed = updatePlayerSchema.safeParse(body);
@@ -63,17 +53,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string; playerId: string }> }
 ) {
   const { id: sessionId, playerId } = await context.params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
-  const session = await getOwnedSession(sessionId, admin.id);
-  if (!session) {
-    return NextResponse.json({ error: "Sesi tidak ditemukan." }, { status: 404 });
-  }
-
-  // Prevent deleting a player who is currently in an ongoing match
   const ongoingMatches = await db.query.matches.findMany({
     where: and(eq(matches.sessionId, sessionId), eq(matches.status, "ongoing")),
     with: { players: true },
@@ -84,7 +64,7 @@ export async function DELETE(
   );
   if (isPlaying) {
     return NextResponse.json(
-      { error: "Tidak dapat menghapus pemain yang sedang bertanding di lapangan." },
+      { error: "Pemain sedang bertanding. Gunakan fitur 'Ganti' terlebih dahulu." },
       { status: 409 }
     );
   }

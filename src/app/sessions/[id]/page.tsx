@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { db } from "@/db";
 import {
   mabarSessions,
@@ -7,8 +7,7 @@ import {
   sessionPlayers,
   type PlayerClass,
 } from "@/db/schema";
-import { and, asc, eq } from "drizzle-orm";
-import { getCurrentAdmin } from "@/lib/auth-helpers";
+import { asc, eq } from "drizzle-orm";
 import { sortPlayersByFairness, type MatchmakingPlayer } from "@/lib/matchmaking";
 import {
   SessionManagerClient,
@@ -26,13 +25,9 @@ export default async function SessionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const admin = await getCurrentAdmin();
-  if (!admin) {
-    redirect("/login");
-  }
 
   const session = await db.query.mabarSessions.findFirst({
-    where: and(eq(mabarSessions.id, id), eq(mabarSessions.adminId, admin.id)),
+    where: eq(mabarSessions.id, id),
     with: {
       players: {
         orderBy: [asc(sessionPlayers.createdAt)],

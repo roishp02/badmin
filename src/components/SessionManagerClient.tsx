@@ -22,6 +22,9 @@ import {
   ListPlus,
   Minus,
   Plus,
+  RefreshCw,
+  LogOut,
+  X,
 } from "lucide-react";
 
 export interface SessionPlayerDTO {
@@ -97,6 +100,19 @@ export function SessionManagerClient({
   // Swap state
   const [swapMode, setSwapMode] = useState(false);
   const [swapFirstPlayerId, setSwapFirstPlayerId] = useState<string | null>(null);
+
+  // Replace player (pulang duluan) modal state
+  const [replaceTarget, setReplaceTarget] = useState<{
+    matchId: string;
+    courtNumber: number;
+    team: "A" | "B";
+    playerId: string;
+    playerName: string;
+    playerClass: PlayerClass;
+  } | null>(null);
+  const [replaceMarkLeft, setReplaceMarkLeft] = useState(true);
+  const [replaceNewName, setReplaceNewName] = useState("");
+  const [replaceNewClass, setReplaceNewClass] = useState<PlayerClass>("C");
 
   // Score inputs
   const [scores, setScores] = useState<
@@ -368,6 +384,52 @@ export function SessionManagerClient({
     if (res) {
       setSwapFirstPlayerId(null);
       setSwapMode(false);
+    }
+  }
+
+  async function handleReplaceWithExisting(newPlayerId: string) {
+    if (!replaceTarget) return;
+    const res = await runAction(
+      "replace-player",
+      `/api/matches/${replaceTarget.matchId}/replace`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          oldPlayerId: replaceTarget.playerId,
+          newPlayerId,
+          markLeftEarly: replaceMarkLeft,
+        }),
+      }
+    );
+    if (res) {
+      setReplaceTarget(null);
+    }
+  }
+
+  async function handleReplaceWithNew(e: React.FormEvent) {
+    e.preventDefault();
+    if (!replaceTarget) return;
+    const trimmed = replaceNewName.trim();
+    if (!trimmed) return;
+
+    const res = await runAction(
+      "replace-player",
+      `/api/matches/${replaceTarget.matchId}/replace`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          oldPlayerId: replaceTarget.playerId,
+          newPlayerName: trimmed,
+          newPlayerClass: replaceNewClass,
+          markLeftEarly: replaceMarkLeft,
+        }),
+      }
+    );
+    if (res) {
+      setReplaceNewName("");
+      setReplaceTarget(null);
     }
   }
 
@@ -723,26 +785,54 @@ export function SessionManagerClient({
                       {match.teamA.map((p) => {
                         const selected = swapFirstPlayerId === p.playerId;
                         return (
-                          <button
+                          <div
                             key={p.playerId}
-                            type="button"
-                            disabled={!swapMode}
-                            onClick={() => handleSwapSelect(p.playerId)}
-                            className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition ${
+                            className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm transition ${
                               selected
                                 ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
                                 : swapMode
-                                  ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 cursor-pointer"
-                                  : "border-slate-200/80 bg-white cursor-default"
+                                  ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40"
+                                  : "border-slate-200/80 bg-white"
                             }`}
                           >
-                            <span className="truncate font-semibold text-slate-800">
-                              {p.name}
-                            </span>
-                            <span className="shrink-0">
-                              <SkillBadge playerClass={p.playerClass} compact />
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              disabled={!swapMode}
+                              onClick={() => handleSwapSelect(p.playerId)}
+                              className={`flex min-w-0 flex-1 items-center justify-between gap-2 text-left ${
+                                swapMode ? "cursor-pointer" : "cursor-default"
+                              }`}
+                            >
+                              <span className="truncate font-semibold text-slate-800">
+                                {p.name}
+                              </span>
+                              <span className="shrink-0">
+                                <SkillBadge playerClass={p.playerClass} compact />
+                              </span>
+                            </button>
+                            {!swapMode && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReplaceTarget({
+                                    matchId: match.id,
+                                    courtNumber: match.courtNumber,
+                                    team: "A",
+                                    playerId: p.playerId,
+                                    playerName: p.name,
+                                    playerClass: p.playerClass,
+                                  });
+                                  setReplaceMarkLeft(true);
+                                  setReplaceNewClass(p.playerClass);
+                                }}
+                                title="Ganti pemain (misal pulang duluan)"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800"
+                              >
+                                <RefreshCw className="h-3 w-3" />
+                                <span>Ganti</span>
+                              </button>
+                            )}
+                          </div>
                         );
                       })}
                     </div>
@@ -764,26 +854,54 @@ export function SessionManagerClient({
                       {match.teamB.map((p) => {
                         const selected = swapFirstPlayerId === p.playerId;
                         return (
-                          <button
+                          <div
                             key={p.playerId}
-                            type="button"
-                            disabled={!swapMode}
-                            onClick={() => handleSwapSelect(p.playerId)}
-                            className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition ${
+                            className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm transition ${
                               selected
                                 ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
                                 : swapMode
-                                  ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 cursor-pointer"
-                                  : "border-slate-200/80 bg-white cursor-default"
+                                  ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40"
+                                  : "border-slate-200/80 bg-white"
                             }`}
                           >
-                            <span className="truncate font-semibold text-slate-800">
-                              {p.name}
-                            </span>
-                            <span className="shrink-0">
-                              <SkillBadge playerClass={p.playerClass} compact />
-                            </span>
-                          </button>
+                            <button
+                              type="button"
+                              disabled={!swapMode}
+                              onClick={() => handleSwapSelect(p.playerId)}
+                              className={`flex min-w-0 flex-1 items-center justify-between gap-2 text-left ${
+                                swapMode ? "cursor-pointer" : "cursor-default"
+                              }`}
+                            >
+                              <span className="truncate font-semibold text-slate-800">
+                                {p.name}
+                              </span>
+                              <span className="shrink-0">
+                                <SkillBadge playerClass={p.playerClass} compact />
+                              </span>
+                            </button>
+                            {!swapMode && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReplaceTarget({
+                                    matchId: match.id,
+                                    courtNumber: match.courtNumber,
+                                    team: "B",
+                                    playerId: p.playerId,
+                                    playerName: p.name,
+                                    playerClass: p.playerClass,
+                                  });
+                                  setReplaceMarkLeft(true);
+                                  setReplaceNewClass(p.playerClass);
+                                }}
+                                title="Ganti pemain (misal pulang duluan)"
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800"
+                              >
+                                <RefreshCw className="h-3 w-3" />
+                                <span>Ganti</span>
+                              </button>
+                            )}
+                          </div>
                         );
                       })}
                     </div>
@@ -871,20 +989,24 @@ export function SessionManagerClient({
               {waitingList.map((p, idx) => {
                 const selected = swapFirstPlayerId === p.id;
                 return (
-                  <button
+                  <div
                     key={p.id}
-                    type="button"
-                    disabled={!swapMode}
-                    onClick={() => handleSwapSelect(p.id)}
-                    className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition ${
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition ${
                       selected
                         ? "border-amber-500 bg-amber-50 ring-2 ring-amber-400/30"
                         : swapMode
-                          ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 cursor-pointer"
-                          : "border-slate-100 bg-slate-50 cursor-default"
+                          ? "border-slate-200 hover:border-amber-400 hover:bg-amber-50/40"
+                          : "border-slate-100 bg-slate-50"
                     }`}
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={!swapMode}
+                      onClick={() => handleSwapSelect(p.id)}
+                      className={`flex min-w-0 flex-1 items-center gap-3 text-left ${
+                        swapMode ? "cursor-pointer" : "cursor-default"
+                      }`}
+                    >
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 font-mono text-xs font-bold text-amber-800">
                         {idx + 1}
                       </span>
@@ -896,9 +1018,23 @@ export function SessionManagerClient({
                           Sudah main: {p.matchesPlayed}x
                         </p>
                       </div>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <SkillBadge playerClass={p.playerClass} compact />
+                      {!swapMode && (
+                        <button
+                          type="button"
+                          disabled={busyAction === `att-${p.id}`}
+                          onClick={() => handleToggleChecked(p.id, false)}
+                          title="Tandai pulang duluan (keluar dari jadwal)"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <LogOut className="h-3 w-3" />
+                          <span>Pulang</span>
+                        </button>
+                      )}
                     </div>
-                    <SkillBadge playerClass={p.playerClass} />
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -951,7 +1087,7 @@ export function SessionManagerClient({
                           ? "Sedang main"
                           : p.checked
                             ? `Hadir • Main ${p.matchesPlayed}x`
-                            : "Istirahat / Belum hadir"}
+                            : "Pulang / Istirahat"}
                       </p>
                     </div>
                   </div>
@@ -1081,6 +1217,119 @@ export function SessionManagerClient({
             ))}
           </div>
         </section>
+      )}
+      {/* Replace Player Modal (Ganti Orang / Pulang Duluan) */}
+      {replaceTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Ganti Pemain di Lapangan {replaceTarget.courtNumber}
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Mengganti <strong>{replaceTarget.playerName}</strong> (Kelas{" "}
+                  {replaceTarget.playerClass}) di Tim {replaceTarget.team}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReplaceTarget(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Checkbox mark left early */}
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs font-medium text-amber-950">
+              <input
+                type="checkbox"
+                checked={replaceMarkLeft}
+                onChange={(e) => setReplaceMarkLeft(e.target.checked)}
+                className="h-4 w-4 rounded border-amber-400 text-emerald-600"
+              />
+              <span>
+                Tandai <strong>{replaceTarget.playerName}</strong> sudah pulang
+                (tidak ikut jadwal ronde berikutnya)
+              </span>
+            </label>
+
+            {/* Option 1: Pick from Waiting List */}
+            <div className="mt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                1. Pilih dari Waiting List ({waitingList.length})
+              </p>
+              {waitingList.length === 0 ? (
+                <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+                  Tidak ada pemain di Waiting List. Anda bisa masukkan pemain pengganti baru di bawah.
+                </p>
+              ) : (
+                <div className="mt-2 max-h-48 space-y-1.5 overflow-y-auto">
+                  {waitingList.map((wp) => (
+                    <button
+                      key={wp.id}
+                      type="button"
+                      disabled={busyAction === "replace-player"}
+                      onClick={() => handleReplaceWithExisting(wp.id)}
+                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-sm transition hover:border-emerald-400 hover:bg-emerald-50/50 disabled:opacity-50"
+                    >
+                      <div>
+                        <p className="font-semibold text-slate-800">{wp.name}</p>
+                        <p className="text-[11px] text-slate-500">
+                          Sudah main: {wp.matchesPlayed}x
+                        </p>
+                      </div>
+                      <SkillBadge playerClass={wp.playerClass} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Option 2: Add brand-new substitute */}
+            <form
+              onSubmit={handleReplaceWithNew}
+              className="mt-5 border-t border-slate-100 pt-4"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                2. Atau Masukkan Pemain Pengganti Baru
+              </p>
+              <div className="mt-2.5 flex gap-2">
+                <input
+                  type="text"
+                  required
+                  value={replaceNewName}
+                  onChange={(e) => setReplaceNewName(e.target.value)}
+                  placeholder="Nama pengganti..."
+                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                />
+                <select
+                  value={replaceNewClass}
+                  onChange={(e) =>
+                    setReplaceNewClass(e.target.value as PlayerClass)
+                  }
+                  className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-900 focus:border-emerald-500 focus:outline-none"
+                >
+                  {PLAYER_CLASSES.map((cls) => (
+                    <option key={cls} value={cls}>
+                      Kelas {cls}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={busyAction === "replace-player"}
+                className="mt-3 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {busyAction === "replace-player"
+                  ? "Mengganti..."
+                  : "Masukkan Pengganti Baru"}
+              </button>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

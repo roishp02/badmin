@@ -15,6 +15,7 @@ import {
   type SessionPlayerDTO,
 } from "@/components/SessionManagerClient";
 import { EditSessionModal } from "@/components/EditSessionModal";
+import { DeleteSessionButton } from "@/components/DeleteSessionButton";
 import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -159,13 +160,21 @@ export default async function SessionDetailPage({
                 : "Persiapan"}
           </span>
 
-          <EditSessionModal
-            sessionId={session.id}
-            initialTitle={session.title}
-            initialLocation={session.location}
-            initialCourtCount={session.courtCount}
-            initialStatus={session.status}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <EditSessionModal
+              sessionId={session.id}
+              initialTitle={session.title}
+              initialLocation={session.location}
+              initialCourtCount={session.courtCount}
+              initialStatus={session.status}
+            />
+            <DeleteSessionButton
+              sessionId={session.id}
+              sessionTitle={session.title}
+              variant="header"
+              redirectToHome
+            />
+          </div>
         </div>
 
         <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-3xl">

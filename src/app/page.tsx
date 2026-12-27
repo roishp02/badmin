@@ -11,7 +11,6 @@ import {
   ArrowRight,
   Clock,
   CalendarDays,
-  Zap,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +37,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-4 md:grid-cols-12">
           <div className="order-2 min-w-0 md:order-1 md:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#BEF264] px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-[#0F172A]">
-              <Zap className="h-3 w-3" />
+              <Users className="h-3.5 w-3.5" />
               MABAR GANDA SEIMBANG
             </span>
             <h1 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-2xl">
